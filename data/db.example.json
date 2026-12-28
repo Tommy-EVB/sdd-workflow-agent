@@ -1,0 +1,1245 @@
+{
+  "config": {
+    "admin": "15b7a21f-d4fe-45e1-b44a-ef032714fabb",
+    "llm": {
+      "baseUrl": "",
+      "apiKey": "",
+      "model": ""
+    }
+  },
+  "users": {
+    "15b7a21f-d4fe-45e1-b44a-ef032714fabb": {
+      "id": "15b7a21f-d4fe-45e1-b44a-ef032714fabb",
+      "authType": "password",
+      "email": "demo@example.com",
+      "passwordHash": "$2a$10$BYLvWVOPq47CO95n3xP7Mep/ch.SH8dv8p4.MjJTKw6UuGgud1HO6",
+      "displayName": "Demo",
+      "isPlatformAdmin": true,
+      "status": "active",
+      "createdAt": "2026-11-25T13:12:36.296Z",
+      "lastLoginAt": null
+    }
+  },
+  "sessions": {},
+  "projects": {
+    "72fe9668-991d-4bb9-bc4b-5c734897b2d3": {
+      "id": "72fe9668-991d-4bb9-bc4b-5c734897b2d3",
+      "title": "AI旅行规划画布",
+      "type": "personal",
+      "status": "clarifying",
+      "ownerId": "15b7a21f-d4fe-45e1-b44a-ef032714fabb",
+      "problemStatement": "我想做一个旅行画布，根据用户输出的出行（结束）日期，目的地，出行方式，人数，目的地天气等信息，为用户合理科学地规划行程，行程以画布的形式展现，默认按一天为单位，显示当天的旅游路线，景点图标以该具体景点的卡通插画展示，最后可以将整个行程生成一张完整的画布。",
+      "baselineText": "我想做一个旅行画布，根据用户输出的出行（结束）日期，目的地，出行方式，人数，目的地天气等信息，为用户合理科学地规划行程，行程以画布的形式展现，默认按一天为单位，显示当天的旅游路线，景点图标以该具体景点的卡通插画展示，最后可以将整个行程生成一张完整的画布。",
+      "createdAt": "2026-11-26T12:29:29.904Z",
+      "updatedAt": "2026-12-28T15:30:01.516Z",
+      "clarify": {
+        "chiefComplaint": "我想做一个旅行画布，根据用户输出的出行（结束）日期，目的地，出行方式，人数，目的地天气等信息，为用户合理科学地规划行程，行程以画布的形式展现，默认按一天为单位，显示当天的旅游路线，景点图标以该具体景点的卡通插画展示，最后可以将整个行程生成一张完整的画布。",
+        "motive": {
+          "type": "problem_driven",
+          "statement": "我想做一个旅行画布，根据用户输出的出行（结束）日期，目的地，出行方式，人数，目的地天气等信息，为用户合理科学地规划行程，行程以画布的形式展现，默认按一天为单位，显示当天的旅游路线，景点图标以该具体景点的卡通插画展示，最后可以将整个行程生成一张完整的画布。",
+          "successMetric": {
+            "expression": "",
+            "measurable": false
+          },
+          "acceptedCost": {
+            "maxSetupMinutes": null,
+            "maxStepsPerUse": null,
+            "budget": ""
+          },
+          "constraints": []
+        },
+        "history": {
+          "trigger": "",
+          "frequency": "",
+          "currentWorkaround": "",
+          "costOfFailure": ""
+        },
+        "pastAttempts": [],
+        "reviewOfSystems": {
+          "input": "",
+          "output": "",
+          "actors": [],
+          "privacy": "",
+          "scale": "",
+          "constraints": []
+        },
+        "artifacts": [],
+        "differentials": [],
+        "redFlags": [],
+        "assertions": [],
+        "groupSatisfied": {},
+        "completeness": 0,
+        "openQuestions": [],
+        "rounds": 0,
+        "lastAskRound": {
+          "asks": [
+            {
+              "id": "start_date_input",
+              "question": "你说的是结束日期，出发日期也是用户输入吗？",
+              "targetGroup": "boundary",
+              "targetSection": "范围In",
+              "view": "product",
+              "reason": "主诉只提到结束日期，行程规划需要明确日期范围"
+            },
+            {
+              "id": "scientific_criteria",
+              "question": "合理科学具体指什么？比如景点间路程时间要算进去？",
+              "targetGroup": "acceptance",
+              "targetSection": "验收标准",
+              "view": "product",
+              "reason": "主诉说合理科学地规划，但未定义什么算合理"
+            },
+            {
+              "id": "weather_role",
+              "question": "天气只是展示，还是会影响安排比如雨天换室内？",
+              "targetGroup": "boundary",
+              "targetSection": "范围In",
+              "view": "product",
+              "reason": "主诉提到目的地天气，但未说明天气是否参与规划逻辑"
+            },
+            {
+              "id": "illustration_source",
+              "question": "卡通插画是已有图库，还是需要系统自动生成？",
+              "targetGroup": "constraint",
+              "targetSection": "技术约束",
+              "view": "architecture",
+              "reason": "主诉要求具体景点的卡通插画，插画来源影响可行性"
+            },
+            {
+              "id": "canvas_editable",
+              "question": "用户能在画布上手动调整行程吗？",
+              "targetGroup": "boundary",
+              "targetSection": "范围In",
+              "view": "product",
+              "reason": "主诉只描述了自动规划和展示，未提及用户是否可编辑"
+            }
+          ],
+          "satisfied": [],
+          "stopReady": false,
+          "satisfiedGroups": [],
+          "unmetGroups": [
+            "acceptance",
+            "boundary",
+            "constraint"
+          ],
+          "allGroups": [
+            {
+              "id": "acceptance",
+              "label": "验收判据",
+              "owner": "product"
+            },
+            {
+              "id": "boundary",
+              "label": "范围边界",
+              "owner": "product"
+            },
+            {
+              "id": "constraint",
+              "label": "技术约束",
+              "owner": "architecture"
+            }
+          ],
+          "traceId": "0cffe589-edd3-4b12-896d-7e05ad820efe"
+        },
+        "anchorMap": {
+          "anchors": [
+            {
+              "id": "history.trigger",
+              "slot": "history.trigger",
+              "group": "现病史",
+              "kind": "event",
+              "block": 3,
+              "question": "上一次这个问题发生是什么时候？当时你在做什么？",
+              "answered": false,
+              "value": 3
+            },
+            {
+              "id": "history.frequency",
+              "slot": "history.frequency",
+              "group": "现病史",
+              "kind": "event",
+              "block": 3,
+              "question": "这种情况一周大概出现几次？每次大约花多久？",
+              "answered": false,
+              "value": 3
+            },
+            {
+              "id": "history.currentWorkaround",
+              "slot": "history.currentWorkaround",
+              "group": "现病史",
+              "kind": "event",
+              "block": 3,
+              "question": "现在你是怎么解决/凑合的？用了什么工具、几张表、谁在帮忙？",
+              "answered": false,
+              "value": 3
+            },
+            {
+              "id": "reviewOfSystems.input",
+              "slot": "reviewOfSystems.input",
+              "group": "系统回顾",
+              "kind": "event",
+              "block": 3,
+              "question": "你要处理的东西从哪里来？是什么格式？",
+              "answered": false,
+              "value": 3
+            },
+            {
+              "id": "reviewOfSystems.output",
+              "slot": "reviewOfSystems.output",
+              "group": "系统回顾",
+              "kind": "event",
+              "block": 3,
+              "question": "做完之后要给谁？要什么形式？",
+              "answered": false,
+              "value": 3
+            },
+            {
+              "id": "differentials",
+              "slot": "differentials",
+              "group": "鉴别",
+              "kind": "choice",
+              "block": 3,
+              "question": "",
+              "answered": false,
+              "value": 3
+            },
+            {
+              "id": "diff_0",
+              "slot": "differentials",
+              "group": "鉴别",
+              "kind": "choice",
+              "block": 3,
+              "question": "我理解你的情况可能是：「你的核心诉求是生成一张高颜值、可分享到社交媒体的旅行手账海报，行程规划和卡通插画只是为了让海报内容更丰富，你更看重最终画布的视觉效果而非规划算法的精准度。」。对吗？",
+              "answered": false,
+              "value": 3,
+              "hypothesisId": "H1"
+            },
+            {
+              "id": "diff_1",
+              "slot": "differentials",
+              "group": "鉴别",
+              "kind": "choice",
+              "block": 3,
+              "question": "我理解你的情况可能是：「你觉得现有的旅行规划工具不够直观，你希望做一个类似Miro的可视化白板，让用户能直观地查看每天路线和天气影响，重点解决多人出行时的行程统筹与排期痛点。」。对吗？",
+              "answered": false,
+              "value": 3,
+              "hypothesisId": "H2"
+            },
+            {
+              "id": "diff_2",
+              "slot": "differentials",
+              "group": "鉴别",
+              "kind": "choice",
+              "block": 3,
+              "question": "我理解你的情况可能是：「这个工具主要面向旅行结束后的复盘与纪念场景，用户输入历史旅行数据，系统自动生成一张卡通风格的旅行轨迹长图作为电子纪念品，而非用于行前规划。」。对吗？",
+              "answered": false,
+              "value": 3,
+              "hypothesisId": "H3"
+            },
+            {
+              "id": "history.costOfFailure",
+              "slot": "history.costOfFailure",
+              "group": "现病史",
+              "kind": "event",
+              "block": 2,
+              "question": "如果这件事处理不好，会出什么后果？谁来承担？",
+              "answered": false,
+              "value": 2
+            },
+            {
+              "id": "pastAttempts",
+              "slot": "pastAttempts",
+              "group": "既往史",
+              "kind": "event",
+              "block": 2,
+              "question": "以前试过什么办法？为什么没继续用下去？",
+              "answered": false,
+              "value": 2
+            },
+            {
+              "id": "reviewOfSystems.actors",
+              "slot": "reviewOfSystems.actors",
+              "group": "系统回顾",
+              "kind": "event",
+              "block": 2,
+              "question": "除了你，还有谁参与？他们愿意学新工具吗？",
+              "answered": false,
+              "value": 2
+            },
+            {
+              "id": "artifacts",
+              "slot": "artifacts",
+              "group": "检查",
+              "kind": "artifact",
+              "block": 2,
+              "question": "能不能贴一份你现在用的表格、文档或截图给我看看？",
+              "answered": false,
+              "value": 2
+            },
+            {
+              "id": "reviewOfSystems.privacy",
+              "slot": "reviewOfSystems.privacy",
+              "group": "系统回顾",
+              "kind": "event",
+              "block": 1,
+              "question": "涉及公司数据或客户信息吗？",
+              "answered": false,
+              "value": 1
+            },
+            {
+              "id": "reviewOfSystems.scale",
+              "slot": "reviewOfSystems.scale",
+              "group": "系统回顾",
+              "kind": "event",
+              "block": 1,
+              "question": "一次要处理多少条？能等多久出结果？",
+              "answered": false,
+              "value": 1
+            },
+            {
+              "id": "reviewOfSystems.constraints",
+              "slot": "reviewOfSystems.constraints",
+              "group": "系统回顾",
+              "kind": "event",
+              "block": 1,
+              "question": "有没有必须用的技术，或必须避开的平台？",
+              "answered": false,
+              "value": 1
+            }
+          ],
+          "stopReason": null
+        },
+        "differentialHypotheses": [
+          {
+            "id": "H1",
+            "reading": "你的核心诉求是生成一张高颜值、可分享到社交媒体的旅行手账海报，行程规划和卡通插画只是为了让海报内容更丰富，你更看重最终画布的视觉效果而非规划算法的精准度。"
+          },
+          {
+            "id": "H2",
+            "reading": "你觉得现有的旅行规划工具不够直观，你希望做一个类似Miro的可视化白板，让用户能直观地查看每天路线和天气影响，重点解决多人出行时的行程统筹与排期痛点。"
+          },
+          {
+            "id": "H3",
+            "reading": "这个工具主要面向旅行结束后的复盘与纪念场景，用户输入历史旅行数据，系统自动生成一张卡通风格的旅行轨迹长图作为电子纪念品，而非用于行前规划。"
+          }
+        ]
+      },
+      "sprint": null,
+      "artifact": null,
+      "diff": null,
+      "gitRemote": null,
+      "intake": {
+        "specVersion": "v1",
+        "id": "703cff3f-f7fc-4a14-b7ea-3e893ad39f4c",
+        "projectId": "72fe9668-991d-4bb9-bc4b-5c734897b2d3",
+        "baseline": "initial_input_v1",
+        "baselineText": "我想做一个旅行画布，根据出行日期、目的地、出行方式、人数和天气规划行程，以画布形式按天展示路线",
+        "gear": 0,
+        "gearReason": "未检出升级信号，按轻量小工具处理",
+        "gearLabel": "轻量小工具",
+        "signals": {
+          "hasExternalSystem": false,
+          "hasHardConstraint": false,
+          "hasCompliance": false
+        },
+        "items": [
+          {
+            "id": "productName",
+            "value": "已补充说明",
+            "source": "answer",
+            "evidence": "已补充说明",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:26:18.549Z"
+          },
+          {
+            "id": "whatItDoes",
+            "value": "已补充说明",
+            "source": "answer",
+            "evidence": "已补充说明",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:26:18.549Z"
+          },
+          {
+            "id": "deliverForm",
+            "value": "web",
+            "source": "answer",
+            "evidence": "web",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:24:47.302Z"
+          },
+          {
+            "id": "targetUsers",
+            "value": "自由行游客",
+            "source": "answer",
+            "evidence": "自由行游客",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:26:18.549Z"
+          },
+          {
+            "id": "solveWhat",
+            "value": "已补充说明",
+            "source": "answer",
+            "evidence": "已补充说明",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:26:18.549Z"
+          },
+          {
+            "id": "pain",
+            "value": "已补充说明",
+            "source": "answer",
+            "evidence": "已补充说明",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:26:18.549Z"
+          },
+          {
+            "id": "successLook",
+            "value": "已补充说明",
+            "source": "answer",
+            "evidence": "已补充说明",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:26:18.549Z"
+          }
+        ],
+        "projectKind": "software",
+        "deliverForm": "web",
+        "profileDraft": {
+          "who": "自由行游客",
+          "what": "已补充说明",
+          "pain": "已补充说明",
+          "goal": "已补充说明",
+          "notDo": "",
+          "constraint": "",
+          "context": "",
+          "productName": "已补充说明",
+          "solveWhat": "已补充说明"
+        },
+        "blockers": [],
+        "allConfirmed": true,
+        "openQuestions": [],
+        "createdAt": "2026-12-28T15:24:47.302Z",
+        "updatedAt": "2026-12-28T15:26:18.551Z",
+        "stopReady": true,
+        "vibecodingOk": true,
+        "activeItemIds": [
+          "productName",
+          "whatItDoes",
+          "targetUsers",
+          "solveWhat",
+          "deliverForm",
+          "pain",
+          "successLook"
+        ],
+        "activeCount": 7,
+        "missingRequired": [],
+        "status": "confirmed"
+      },
+      "srs": {
+        "srsId": "ff06ddeb-d360-48a5-af15-d844fd663891",
+        "projectId": "72fe9668-991d-4bb9-bc4b-5c734897b2d3",
+        "version": 1,
+        "pm": {
+          "userStories": [
+            {
+              "id": "US-1",
+              "as": "自由行游客",
+              "want": "通过 Web 浏览器访问该产品",
+              "so": "使用该产品以 Web 形式提供的服务",
+              "priority": "P1"
+            }
+          ],
+          "functionalRequirements": [
+            {
+              "id": "FR-1",
+              "title": "提供 Web 端访问",
+              "description": "产品应以 Web 形式交付，使自由行游客可通过浏览器访问；当前已确认信息不足以定义具体业务功能。",
+              "sourceItemId": "deliverForm"
+            }
+          ],
+          "acceptanceCriteria": [
+            {
+              "id": "AC-1",
+              "frId": "FR-1",
+              "given": "自由行游客拥有可访问 Web 的浏览器环境",
+              "when": "用户在浏览器中访问该产品的 Web 地址",
+              "then": "产品页面应可通过浏览器加载并访问，且不需要安装独立的原生客户端"
+            }
+          ],
+          "scopeIn": [
+            "以 Web 形式交付产品",
+            "将自由行游客作为目标用户",
+            "在已确认信息范围内定义基础访问需求"
+          ],
+          "scopeOut": [
+            "不开发 iOS 或 Android 原生客户端",
+            "不开发微信小程序等 Web 之外的交付端",
+            "不实现行程规划、预订、内容社区等任何未在需求输入中明确的业务功能",
+            "不定义后台运营管理、支付、第三方账号登录等未确认能力",
+            "不基于占位信息补充具体产品名称、使用流程或业务规则"
+          ],
+          "openQuestions": [
+            "产品的正式名称是什么？",
+            "产品的具体功能和使用方式是什么？",
+            "产品要为自由行游客解决的具体问题是什么？",
+            "自由行游客当前的具体痛点是什么？",
+            "产品成功的具体衡量标准或成功状态是什么？"
+          ],
+          "traceId": "b71f60f2-6f86-4710-afe2-898cc21ab952"
+        },
+        "arch": {
+          "architectureDecision": "monolith",
+          "architectureReason": "当前需求仅包含Web端基础访问能力，无复杂业务逻辑和明确的功能模块，复杂度极低，采用单体架构足以满足当前阶段需求，且便于后续演进。",
+          "modules": [
+            {
+              "id": "M-1",
+              "name": "Web访问模块",
+              "responsibility": "提供Web页面，使自由行游客可通过浏览器访问产品。",
+              "boundary": "仅负责Web页面的渲染和基础访问，不包含行程规划、预订、内容社区等任何未在需求输入中明确的业务功能。"
+            }
+          ],
+          "dataEntities": [],
+          "interfaces": [],
+          "techConstraints": [
+            "交付形式为Web，可通过浏览器访问",
+            "不需要安装独立的原生客户端"
+          ],
+          "nonFunctional": [
+            {
+              "id": "NF-1",
+              "category": "availability",
+              "requirement": "Web页面应可通过浏览器正常加载并访问",
+              "measurable": "页面在主流浏览器中加载成功率达到99.9%"
+            }
+          ],
+          "risks": [
+            {
+              "id": "R-1",
+              "description": "需求极度不明确，缺乏具体业务功能定义，无法进行实质性系统设计",
+              "severity": "high",
+              "mitigation": "推动产品方明确产品名称、具体功能、使用流程及业务规则"
+            }
+          ],
+          "openQuestions": [
+            "产品的正式名称是什么？",
+            "产品的具体功能和使用方式是什么？",
+            "产品要为自由行游客解决的具体问题是什么？",
+            "自由行游客当前的具体痛点是什么？",
+            "产品成功的具体衡量标准或成功状态是什么？",
+            "是否需要后端服务支持，还是纯静态Web页面？"
+          ],
+          "traceId": "415f5b11-1f93-4db6-963f-6755341a5896"
+        },
+        "degraded": false,
+        "createdAt": "2026-12-28T15:27:19.848Z",
+        "files": [
+          {
+            "path": "docs/srs/README.md",
+            "content": "# 软件需求规格说明（SRS）\n\n> 项目：(未命名)\n> 版本：v1 · 由 PM + 架构师 双子 agent 生成\n> 需求输入集：703cff3f-f7fc-4a14-b7ea-3e893ad39f4c\n\n## 1. 概述\n\n- **交付形式**：web\n- **产品名**：已补充说明\n- **复杂度刻度**：0.00\n- **架构决策**：monolith — 当前需求仅包含Web端基础访问能力，无复杂业务逻辑和明确的功能模块，复杂度极低，采用单体架构足以满足当前阶段需求，且便于后续演进。\n\n## 2. 范围\n\n### 2.1 范围内（In）\n\n- 以 Web 形式交付产品\n- 将自由行游客作为目标用户\n- 在已确认信息范围内定义基础访问需求\n\n### 2.2 范围外（Out / 本次不做）\n\n- 不开发 iOS 或 Android 原生客户端\n- 不开发微信小程序等 Web 之外的交付端\n- 不实现行程规划、预订、内容社区等任何未在需求输入中明确的业务功能\n- 不定义后台运营管理、支付、第三方账号登录等未确认能力\n- 不基于占位信息补充具体产品名称、使用流程或业务规则\n\n## 3. 用户故事\n\n- **US-1** 作为 自由行游客，我想要 通过 Web 浏览器访问该产品，以便 使用该产品以 Web 形式提供的服务（P1）\n\n## 4. 功能需求\n\n- **FR-1** 提供 Web 端访问：产品应以 Web 形式交付，使自由行游客可通过浏览器访问；当前已确认信息不足以定义具体业务功能。\n\n## 5. 验收准则\n\n- **AC-1** [FR-1] 给定 自由行游客拥有可访问 Web 的浏览器环境，当 用户在浏览器中访问该产品的 Web 地址，则 产品页面应可通过浏览器加载并访问，且不需要安装独立的原生客户端\n\n## 6. 模块与边界\n\n- **M-1** Web访问模块：提供Web页面，使自由行游客可通过浏览器访问产品。（边界：仅负责Web页面的渲染和基础访问，不包含行程规划、预订、内容社区等任何未在需求输入中明确的业务功能。）\n\n## 7. 数据实体\n\n（暂无明确数据实体）\n\n## 8. 外部接口\n\n（无外部接口）\n\n## 9. 非功能需求\n\n- **NF-1** [availability] Web页面应可通过浏览器正常加载并访问（页面在主流浏览器中加载成功率达到99.9%）\n\n## 10. 风险\n\n- **R-1** [high] 需求极度不明确，缺乏具体业务功能定义，无法进行实质性系统设计 → 推动产品方明确产品名称、具体功能、使用流程及业务规则\n\n## 11. 待决问题（Open Questions）\n\n- 产品的正式名称是什么？\n- 产品的具体功能和使用方式是什么？\n- 产品要为自由行游客解决的具体问题是什么？\n- 自由行游客当前的具体痛点是什么？\n- 产品成功的具体衡量标准或成功状态是什么？\n- 产品的正式名称是什么？\n- 产品的具体功能和使用方式是什么？\n- 产品要为自由行游客解决的具体问题是什么？\n- 自由行游客当前的具体痛点是什么？\n- 产品成功的具体衡量标准或成功状态是什么？\n- 是否需要后端服务支持，还是纯静态Web页面？\n",
+            "kind": "srs"
+          }
+        ],
+        "confirmedBy": "15b7a21f-d4fe-45e1-b44a-ef032714fabb",
+        "confirmedAt": "2026-12-28T15:27:21.885Z"
+      },
+      "stateHistory": [
+        {
+          "at": "2026-11-26T12:29:29.904Z",
+          "from": null,
+          "to": "draft"
+        },
+        {
+          "at": "2026-11-26T12:29:42.890Z",
+          "from": "draft",
+          "to": "clarifying"
+        }
+      ],
+      "sdd": {
+        "id": "3cf1a8d9-6003-4545-8aad-cb29c4f64820",
+        "projectId": "72fe9668-991d-4bb9-bc4b-5c734897b2d3",
+        "version": 1,
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "content": "# AGENTS.md · 未命名 Web 产品\n\n## 项目一句话\n面向自由行游客的 Web 端基础访问产品。\n\n## 要做什么\n- 提供可通过 Web 浏览器直接访问的页面\n- 确保页面在标准浏览器环境中能正常加载和渲染\n\n## 不做什么\n- 不开发 iOS 或 Android 原生客户端\n- 不开发微信小程序等 Web 之外的交付端\n- 不实现行程规划、预订、内容社区等任何未在需求输入中明确的业务功能\n- 不定义后台运营管理、支付、第三方账号登录等未确认能力\n- 不基于占位信息补充具体产品名称、使用流程或业务规则\n\n## 用户与场景\n自由行游客在拥有可访问 Web 的浏览器环境时，通过输入产品的 Web 地址访问页面，使用该产品以 Web 形式提供的基础服务。\n\n## 成功标准\n- given 自由行游客拥有可访问 Web 的浏览器环境\n- when 用户在浏览器中访问该产品的 Web 地址\n- then 产品页面应可通过浏览器加载并访问，且不需要安装独立的原生客户端\n\n## 工作方式\n- 采用单体架构，保持极简代码结构\n- 仅实现基础访问能力，不提前引入复杂业务逻辑\n- 目录约定按标准 Web 项目结构划分（如静态资源目录）\n\n## 技术偏好\n- 架构：单体架构 (Monolith)\n- 交付端：纯 Web 端\n- 技术栈：基础 Web 前端技术（HTML/CSS/JS 或轻量级前端框架），无复杂后端微服务依赖",
+            "agent": "doc",
+            "traceId": "7c0f75f9-cbfc-4bcf-a119-2075438fd1e1",
+            "generatedAt": "2026-12-28T15:28:27.826Z",
+            "confirmed": true
+          },
+          {
+            "path": "specs/README.md",
+            "content": "# 规格文档群\n\n## 阅读顺序\n1. [AGENTS.md](../AGENTS.md) — 总指令\n2. [proposal.md](./proposal.md) — 需求提案\n3. [design.md](./design.md) — 技术设计\n4. [tasks.md](./tasks.md) — 任务拆解\n\n## 当前状态\n- 版本：v1\n- 生成时间：2024-05-20T10:00:00Z\n- 复杂度：极低",
+            "agent": "doc",
+            "traceId": "7c0f75f9-cbfc-4bcf-a119-2075438fd1e1",
+            "generatedAt": "2026-12-28T15:28:27.826Z",
+            "confirmed": true
+          },
+          {
+            "path": "specs/proposal.md",
+            "content": "# 需求提案 · （未命名）\n\n## 1. 背景（Why）\n\n当前需求输入仅明确了目标用户为「自由行游客」，且交付形式为 Web。产品的具体业务定位、要解决的痛点以及功能形态尚未确认，因此本提案在已确认信息范围内定义最小可交付的访问能力，作为后续需求细化的基线。\n\n自由行游客在出行前、中、后存在信息获取与决策需求，但具体痛点（如行程规划困难、预订流程复杂、目的地信息分散等）尚未在需求输入中明确，需在后续阶段补充确认。\n\n## 2. 目标（What）\n\n以 Web 形式交付产品，使自由行游客能够通过浏览器访问产品页面，为后续业务功能的迭代提供可访问的基础平台。\n\n## 3. 范围\n\n### 3.1 范围内（In）\n- 以 Web 形式交付产品，用户可通过浏览器访问\n- 将自由行游客作为目标用户\n- 在已确认信息范围内定义基础访问需求（页面可通过浏览器加载）\n\n### 3.2 范围外（Out / 本次不做）\n- 不开发 iOS 或 Android 原生客户端\n- 不开发微信小程序等 Web 之外的交付端\n- 不实现行程规划、预订、内容社区等任何未在需求输入中明确的业务功能\n- 不定义后台运营管理、支付、第三方账号登录等未确认能力\n- 不基于占位信息补充具体产品名称、使用流程或业务规则\n\n## 4. 用户与场景\n\n| 用户角色 | 场景 |\n|---------|------|\n| 自由行游客 | 在拥有可访问 Web 的浏览器环境下，通过浏览器访问产品页面 |\n\n> 注：具体使用场景（如行前规划、行中导航、行后分享等）待产品功能明确后补充。\n\n## 5. 功能需求\n\n### FR-1: 提供 Web 端访问\n\n产品应以 Web 形式交付，使自由行游客可通过浏览器访问产品页面。当前已确认信息不足以定义具体业务功能，本需求仅覆盖「页面可通过浏览器加载并访问」这一基础能力。（溯源：deliverForm）\n\n## 6. 用户故事\n\n### US-1 [P1]\n\n作为 自由行游客，我想要 通过 Web 浏览器访问该产品，以便 使用该产品以 Web 形式提供的服务。\n\n## 7. 验收准则\n\n### AC-1 [FR-1]\n\n- **给定** 自由行游客拥有可访问 Web 的浏览器环境\n- **当** 用户在浏览器中访问该产品的 Web 地址\n- **则** 产品页面应可通过浏览器加载并访问，且不需要安装独立的原生客户端\n\n## 8. 风险与未知\n\n- 产品业务定位不明确：当前需求输入未定义具体业务功能，可能导致后续迭代方向频繁变更（严重度：high）\n- 目标用户痛点未确认：无法验证产品是否真正解决自由行游客的问题（严重度：high）\n- 产品名称未确定：影响品牌识别与对外沟通（严重度：low）\n- 成功衡量标准缺失：无法评估产品交付后是否达成预期效果（严重度：medium）\n\n## 9. Open Questions\n\n- 产品的正式名称是什么？\n- 产品的具体功能和使用方式是什么？\n- 产品要为自由行游客解决的具体问题是什么？\n- 自由行游客当前的具体痛点是什么？\n- 产品成功的具体衡量标准或成功状态是什么？\n\n## 10. 非目标\n\n- 不在本阶段定义或实现任何具体业务功能（行程规划、预订、社区等）\n- 不在本阶段确定产品正式名称与品牌方案\n- 不在本阶段设计后台运营、支付或账号体系\n",
+            "agent": "proposal",
+            "traceId": "83e2340d-8bd9-44dd-863c-31ad8e42ab5c",
+            "generatedAt": "2026-12-28T15:28:27.826Z",
+            "confirmed": true
+          },
+          {
+            "path": "specs/data-model.md",
+            "content": "# 数据模型 · (未命名)\n\n## 实体关系（ER 概览）\n当前 SRS 未定义任何数据实体。FR-1 仅确认产品以 Web 形式交付，信息不足以推知具体业务实体或实体间关系。\n\n## 实体定义\n（暂无 — SRS 中 0 个明确数据实体，且无法从 FR-1 推知任何实体）\n\n## 索引与约束\n（暂无 — 无已定义实体）\n\n## Open Questions\n- 产品的具体功能和使用方式是什么？（直接决定需要哪些数据实体）\n- 产品要为自由行游客解决的具体问题是什么？（决定核心业务实体）\n- 自由行游客当前的具体痛点是什么？（决定实体优先级）\n- 是否需要后端服务支持，还是纯静态 Web 页面？（若纯静态，可能无服务端数据实体）\n- 若有后端，用户（自由行游客）是否需要注册/登录？是否需要 User 实体？\n- 是否涉及行程、景点、攻略、订单等业务实体？均无法从当前 SRS 推知。\n- 产品的正式名称是什么？\n- 产品成功的具体衡量标准或成功状态是什么？\n",
+            "agent": "contract",
+            "traceId": "519aeb4f-2589-4b62-aafe-a289732cc0d6",
+            "generatedAt": "2026-12-28T15:28:27.826Z",
+            "confirmed": true
+          },
+          {
+            "path": "specs/api-spec.yaml",
+            "content": "openapi: 3.0.0\ninfo:\n  title: (未命名) API\n  version: 0.1.0\n  description: |\n    SRS 仅包含 FR-1（提供 Web 端访问，使自由行游客可通过浏览器访问）。\n    当前信息不足以定义具体业务 API，以下端点均为占位符，待 SRS 补充后替换。\npaths:\n  /api/health:\n    get:\n      summary: 健康检查（FR-1 间接关联：确认 Web 服务可用性）\n      operationId: getHealth\n      responses:\n        '200':\n          description: OK\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/HealthStatus'\n  /api/resources:\n    get:\n      summary: '[占位] 列出资源 — 待 SRS 明确业务实体后定义（FR-1 关联：Web 端可访问）'\n      operationId: listResources\n      responses:\n        '200':\n          description: OK\n          content:\n            application/json:\n              schema:\n                type: array\n                items:\n                  $ref: '#/components/schemas/PlaceholderResource'\n        '401':\n          description: Unauthorized\n    post:\n      summary: '[占位] 创建资源 — 待 SRS 明确业务实体后定义（FR-1 关联：Web 端可访问）'\n      operationId: createResource\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              $ref: '#/components/schemas/PlaceholderResourceCreate'\n      responses:\n        '201':\n          description: Created\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/PlaceholderResource'\n        '400':\n          description: Bad Request\n  /api/resources/{id}:\n    get:\n      summary: '[占位] 获取单个资源 — 待 SRS 明确业务实体后定义（FR-1 关联：Web 端可访问）'\n      operationId: getResource\n      parameters:\n        - name: id\n          in: path\n          required: true\n          schema:\n            type: string\n            format: uuid\n      responses:\n        '200':\n          description: OK\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/PlaceholderResource'\n        '404':\n          description: Not Found\n    put:\n      summary: '[占位] 更新资源 — 待 SRS 明确业务实体后定义（FR-1 关联：Web 端可访问）'\n      operationId: updateResource\n      parameters:\n        - name: id\n          in: path\n          required: true\n          schema:\n            type: string\n            format: uuid\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              $ref: '#/components/schemas/PlaceholderResourceUpdate'\n      responses:\n        '200':\n          description: OK\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/PlaceholderResource'\n        '400':\n          description: Bad Request\n        '404':\n          description: Not Found\n    delete:\n      summary: '[占位] 删除资源 — 待 SRS 明确业务实体后定义（FR-1 关联：Web 端可访问）'\n      operationId: deleteResource\n      parameters:\n        - name: id\n          in: path\n          required: true\n          schema:\n            type: string\n            format: uuid\n      responses:\n        '204':\n          description: No Content\n        '404':\n          description: Not Found\ncomponents:\n  schemas:\n    HealthStatus:\n      type: object\n      properties:\n        status:\n          type: string\n          enum:\n            - ok\n      required:\n        - status\n    PlaceholderResource:\n      type: object\n      description: '占位 schema — 待 SRS 明确业务实体后替换为真实资源定义'\n      properties:\n        id:\n          type: string\n          format: uuid\n          description: '占位主键 — 待定义'\n        created_at:\n          type: string\n          format: date-time\n          description: '占位创建时间 — 待定义'\n      required:\n        - id\n    PlaceholderResourceCreate:\n      type: object\n      description: '占位创建 schema — 待 SRS 明确业务实体后定义具体字段'\n      properties: {}\n    PlaceholderResourceUpdate:\n      type: object\n      description: '占位更新 schema — 待 SRS 明确业务实体后定义具体字段'\n      properties: {}\n",
+            "agent": "contract",
+            "traceId": "519aeb4f-2589-4b62-aafe-a289732cc0d6",
+            "generatedAt": "2026-12-28T15:28:27.826Z",
+            "confirmed": true
+          },
+          {
+            "path": "specs/design.md",
+            "content": "# 技术设计 · (未命名)\n\n## 1. 架构决策\n- **决策**：monolith\n- **理由**：当前需求仅包含 Web 端基础访问能力，无复杂业务逻辑和明确的功能模块，复杂度极低，采用单体架构足以满足当前阶段需求，且便于后续演进。\n\n## 2. 模块设计\n### M-1: Web 访问模块\n- **职责**：提供 Web 页面，使自由行游客可通过浏览器访问产品；负责 Web 页面的渲染和基础访问。\n- **边界**：仅负责 Web 页面的渲染和基础访问，不包含行程规划、预订、内容社区等任何未在需求输入中明确的业务功能。无其他模块交互。\n\n## 3. 数据模型\n（暂无明确数据实体。待产品方明确业务功能后补充。）\n\n## 4. 外部接口\n（无外部接口。）\n\n## 5. 技术约束\n- 交付形式为 Web，可通过浏览器访问\n- 不需要安装独立的原生客户端\n\n## 6. 非功能需求\n### NF-1: 可用性\n- **要求**：Web 页面应可通过浏览器正常加载并访问，页面在主流浏览器中加载成功率达到 99.9%\n- **可测量**：在主流浏览器（Chrome、Firefox、Safari、Edge）中发起页面加载请求，统计加载成功率\n\n## 7. 关键流程\n用户打开浏览器 → 输入地址访问 Web 页面 → 浏览器加载页面 → 页面渲染呈现给用户\n\n## 8. 风险与缓解\n- **R-1** [high] 需求极度不明确，缺乏具体业务功能定义，无法进行实质性系统设计 → 推动产品方明确产品名称、具体功能、使用流程及业务规则\n\n## 9. Open Questions\n- 产品名称是什么？\n- 交付形式（部署方式、域名等）如何确定？\n- Web 页面需要展示哪些具体内容？\n- 是否有用户交互功能？若有，具体功能是什么？\n- 是否需要数据持久化？若需要，涉及哪些数据实体？\n- 是否需要与第三方服务对接？\n- 目标用户群体除「自由行游客」外是否还有其他角色？\n- 性能方面除加载成功率外是否有响应时间要求？\n- 安全方面是否有认证、授权、数据保护要求？\n\n## 风险\n新增：外部天气接口不可用时的降级策略\n",
+            "agent": "design",
+            "traceId": "0c61620b-5965-4df8-bbd4-321d1f452e5e",
+            "generatedAt": "2026-12-28T15:28:27.826Z",
+            "confirmed": true,
+            "updatedAt": "2026-12-28T15:30:01.516Z",
+            "deltaApplied": "f3902d97-79bd-419c-b12f-19da2a7a456d"
+          },
+          {
+            "path": "specs/tasks.md",
+            "content": "# 任务拆解 · (未命名)\n\n> 按阶段执行，每条任务可勾选（- [ ] 未完成 / - [x] 已完成）。\n\n## 阶段 1 · 基础设施（Foundation）\n- [ ] 初始化 monolith 项目结构（目录 / 依赖 / 配置）\n- [ ] 搭建 HTTP 服务骨架 + 错误处理中间件\n- [ ] 配置静态资源服务（HTML / CSS / JS 托管）\n\n## 阶段 2 · 核心功能（Core）\n- [ ] **FR-1** 提供 Web 端访问（M-1：Web访问模块）\n  - 依赖：<阶段 1 完成>\n  - 实现：创建产品 Web 页面，通过 HTTP 服务对外提供浏览器可访问的入口\n  - 验收：AC-1\n\n## 阶段 3 · 集成与外部接口（Integration）\n- [ ] 无外部接口对接需求，跳过本阶段\n\n## 阶段 4 · 优化与非功能（Polish）\n- [ ] 实现 NF-1：确保 Web 页面可通过浏览器正常加载并访问（页面加载验证 / 跨浏览器兼容性检查）\n- [ ] 性能测试 + 压力测试\n- [ ] 安全审计（输入校验 / XSS / HTTP 头安全配置）\n\n## 阶段 5 · 测试与交付（Testing & Delivery）\n- [ ] 单元测试（覆盖率 ≥ 80%）\n- [ ] 集成测试（关键路径：浏览器访问产品页面）\n- [ ] 用户验收测试（UAT）\n- [ ] 编写部署文档 + 运维手册\n\n## 依赖关系图\n```\n阶段 1 → 阶段 2 → 阶段 3 → 阶段 4 → 阶段 5\n```\n\n## 风险与缓解\n- **R-1** 浏览器兼容性差异导致页面加载异常 → 在主流浏览器（Chrome / Firefox / Safari / Edge）上进行兼容性测试，使用标准 HTML/CSS 规范\n- **R-2** 静态资源服务配置不当导致页面无法访问 → 在阶段 1 完成后立即进行冒烟测试，验证 HTTP 服务可正确返回页面内容\n",
+            "agent": "tasks",
+            "traceId": "fddc6b29-9887-4b14-b222-27dc7619020a",
+            "generatedAt": "2026-12-28T15:28:27.826Z",
+            "confirmed": true
+          },
+          {
+            "path": "verification.md",
+            "content": "# 验收报告 · 项目\n\n> 总判定：**❌ 存在失败**（fail）\n> 检查项：PASS 2 · PARTIAL 0 · FAIL 11\n\n\n## 总评\n实现摘要显示 0 个端点、0 个模块、0 个数据实体，仅写「示例实现」，AC-1 核心需求未实现，全部契约端点缺失，架构决策与模块均无对应实现，整体判定 fail。\n\n---\n\n## L1 · 需求验收\n> 规范来源：`specs/proposal.md`\n\n- ❌ FAIL **AC-1** — AC-1 要求产品页面可通过浏览器加载并访问。实现摘要仅写「示例实现」，实现的 API 端点为 0、模块为 0，无法确认有任何 Web 页面被实现。\n  - 差距：实现摘要中无任何 Web 页面或 Web 服务的实现证据，0 个模块、0 个端点，无法从实现摘要确认页面可通过浏览器加载并访问。\n  - 修复建议：实现至少一个可被浏览器加载的 Web 页面（如 HTML 首页或 Web 服务器返回页面），确保用户通过浏览器访问产品地址时能获得有效页面响应。\n- ✅ PASS **范围外检查** — 实现为空，未发现误实现范围外功能（无原生客户端、无小程序、无业务功能、无后台/支付/登录）。但此 PASS 仅表示未越界，不代表范围内功能已实现。\n\n## L2 · 契约测试\n> 规范来源：`specs/api-spec.yaml`\n\n- ❌ FAIL **GET /api/health** — api-spec.yaml 定义了 GET /api/health 健康检查端点，实现摘要显示 0 个 API 端点，该端点未实现。\n  - 差距：未实现 GET /api/health 端点，无法确认 Web 服务可用性。\n  - 修复建议：实现 GET /api/health 端点，返回 200 状态码及 HealthStatus 结构的 JSON 响应。\n- ❌ FAIL **GET /api/resources** — api-spec.yaml 定义了 GET /api/resources（占位端点），实现摘要显示 0 个 API 端点，该端点未实现。\n  - 差距：未实现 GET /api/resources 端点。\n  - 修复建议：实现 GET /api/resources 端点，返回 200 及 PlaceholderResource 数组（或按占位约定返回空数组）。\n- ❌ FAIL **POST /api/resources** — api-spec.yaml 定义了 POST /api/resources（占位端点），实现摘要显示 0 个 API 端点，该端点未实现。\n  - 差距：未实现 POST /api/resources 端点。\n  - 修复建议：实现 POST /api/resources 端点，接收 PlaceholderResourceCreate 请求体，返回 201 及 PlaceholderResource 或 400。\n- ❌ FAIL **GET /api/resources/{id}** — api-spec.yaml 定义了 GET /api/resources/{id}（占位端点），实现摘要显示 0 个 API 端点，该端点未实现。\n  - 差距：未实现 GET /api/resources/{id} 端点。\n  - 修复建议：实现 GET /api/resources/{id} 端点，返回 200 及 PlaceholderResource 或 404。\n- ❌ FAIL **PUT /api/resources/{id}** — api-spec.yaml 定义了 PUT /api/resources/{id}（占位端点），实现摘要显示 0 个 API 端点，该端点未实现。\n  - 差距：未实现 PUT /api/resources/{id} 端点。\n  - 修复建议：实现 PUT /api/resources/{id} 端点，接收 PlaceholderResourceUpdate 请求体，返回 200 及 PlaceholderResource 或 404。\n- ✅ PASS **数据模型一致性** — data-model.md 明确声明当前 SRS 未定义任何数据实体（0 个），实现摘要中实现的数据实体也为 0，一致。此 PASS 仅反映规范与实现均为空的一致性。\n\n## L3 · 架构审查\n> 规范来源：`specs/design.md`\n\n- ❌ FAIL **架构决策：monolith** — design.md 决策为单体架构。实现摘要显示 0 个模块、0 个端点，无法从实现摘要确认是否遵循单体架构，因为根本没有可审查的实现。\n  - 差距：无任何实现代码或模块可供架构审查，无法确认是否遵循 monolith 决策。\n  - 修复建议：实现一个单体 Web 应用（单一部署单元），包含 Web 访问模块，避免微服务拆分。\n- ❌ FAIL **M-1: Web 访问模块** — design.md 定义了 M-1 Web 访问模块，职责为提供 Web 页面渲染和基础访问。实现摘要显示 0 个模块，该模块未实现。\n  - 差距：M-1 Web 访问模块未实现，无 Web 页面渲染和基础访问能力。\n  - 修复建议：实现 M-1 模块，提供可通过浏览器加载的 Web 页面，职责仅限页面渲染和基础访问，不包含任何业务功能。\n- ❌ FAIL **NF-1: 可用性（99.9% 加载成功率）** — design.md NF-1 要求页面在主流浏览器中加载成功率达 99.9%。实现摘要显示 0 个模块、0 个端点，无任何页面可供加载，无法满足可用性要求。\n  - 差距：无 Web 页面实现，无法测量加载成功率，NF-1 无对应实现措施。\n  - 修复建议：实现可加载的 Web 页面，并在主流浏览器（Chrome、Firefox、Safari、Edge）中验证页面加载成功率。\n- ❌ FAIL **技术约束：Web 交付、无需原生客户端** — design.md 技术约束要求交付形式为 Web、可通过浏览器访问。实现摘要显示 0 个模块、0 个端点，无法确认有任何 Web 交付物。\n  - 差距：无 Web 交付物，无法确认技术约束被遵循。\n  - 修复建议：交付可通过浏览器访问的 Web 应用，不依赖原生客户端安装。\n- ❌ FAIL **模块边界一致性** — design.md 定义 M-1 边界为仅负责 Web 页面渲染和基础访问，无其他模块交互。实现摘要显示 0 个模块，无法确认模块边界。\n  - 差距：无模块实现，无法审查模块边界是否与 design.md 一致。\n  - 修复建议：实现 M-1 模块并确保其边界仅限 Web 页面渲染和基础访问，不引入未定义的业务模块。\n\n\n## 下一步\n- FAIL 项需修复后重新验证（可回到对应规范确认是否规范本身需调整——这正是「边实现边补充规范」）。\n- 规范需要变更时，提交 delta（增量变更），确认后合并回主规范。\n",
+            "agent": "verify",
+            "verdict": "fail",
+            "degraded": false,
+            "generatedAt": "2026-12-28T15:28:55.884Z",
+            "confirmed": true
+          }
+        ],
+        "generatedBy": {
+          "source": "platform_ark",
+          "modelId": "doubao-seed-2-1-pro-260915",
+          "promptVersion": "v1"
+        },
+        "sddConfirmedBy": "15b7a21f-d4fe-45e1-b44a-ef032714fabb",
+        "sddConfirmedAt": "2026-12-28T15:28:29.850Z",
+        "deltas": [
+          {
+            "id": "f3902d97-79bd-419c-b12f-19da2a7a456d",
+            "op": "MODIFIED",
+            "file": "specs/design.md",
+            "section": "## 风险",
+            "content": "新增：外部天气接口不可用时的降级策略",
+            "reason": "补充降级设计",
+            "source": "review",
+            "status": "applied",
+            "createdAt": "2026-12-28T15:29:59.499Z",
+            "appliedAt": "2026-12-28T15:30:01.516Z"
+          }
+        ],
+        "degraded": false,
+        "createdAt": "2026-12-28T15:28:27.826Z",
+        "updatedAt": "2026-12-28T15:30:01.516Z",
+        "lastVerification": {
+          "overall": "fail",
+          "degraded": false,
+          "at": "2026-12-28T15:28:55.884Z"
+        }
+      }
+    }
+  },
+  "llmTrace": {},
+  "userSecrets": {},
+  "intakeSessions": {
+    "09879917-b981-484a-b1df-4e4fe12dfd18": {
+      "id": "09879917-b981-484a-b1df-4e4fe12dfd18",
+      "userId": "15b7a21f-d4fe-45e1-b44a-ef032714fabb",
+      "projectId": "72fe9668-991d-4bb9-bc4b-5c734897b2d3",
+      "events": [
+        {
+          "seq": 1,
+          "type": "initial_input",
+          "userId": "15b7a21f-d4fe-45e1-b44a-ef032714fabb",
+          "at": "2026-12-28T15:24:47.306Z",
+          "payload": {
+            "initialText": "我想做一个旅行画布，根据出行日期、目的地、出行方式、人数和天气规划行程，以画布形式按天展示路线",
+            "deliverForm": "web",
+            "rejected": false
+          },
+          "snapshot": {
+            "specVersion": "v1",
+            "id": "703cff3f-f7fc-4a14-b7ea-3e893ad39f4c",
+            "projectId": "72fe9668-991d-4bb9-bc4b-5c734897b2d3",
+            "baseline": "initial_input_v1",
+            "baselineText": "我想做一个旅行画布，根据出行日期、目的地、出行方式、人数和天气规划行程，以画布形式按天展示路线",
+            "gear": 0,
+            "gearReason": "未检出升级信号，按轻量小工具处理",
+            "gearLabel": "轻量小工具",
+            "signals": {
+              "hasExternalSystem": false,
+              "hasHardConstraint": false,
+              "hasCompliance": false
+            },
+            "items": [
+              {
+                "id": "productName",
+                "value": "旅行画布",
+                "source": "initial",
+                "evidence": "我想做一个旅行画布",
+                "confirmedByUser": false,
+                "status": "pending",
+                "updatedAt": "2026-12-28T15:24:47.302Z"
+              },
+              {
+                "id": "whatItDoes",
+                "value": "根据出行日期、目的地、出行方式、人数和天气规划行程，以画布形式按天展示路线",
+                "source": "initial",
+                "evidence": "根据出行日期、目的地、出行方式、人数和天气规划行程，以画布形式按天展示路线",
+                "confirmedByUser": false,
+                "status": "pending",
+                "updatedAt": "2026-12-28T15:24:47.302Z"
+              },
+              {
+                "id": "deliverForm",
+                "value": "web",
+                "source": "answer",
+                "evidence": "web",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:24:47.302Z"
+              }
+            ],
+            "projectKind": "software",
+            "deliverForm": "web",
+            "profileDraft": {
+              "who": "",
+              "what": "根据出行日期、目的地、出行方式、人数和天气规划行程，以画布形式按天展示路线",
+              "pain": "",
+              "goal": "",
+              "notDo": "",
+              "constraint": "",
+              "context": "",
+              "productName": "旅行画布",
+              "solveWhat": ""
+            },
+            "blockers": [
+              {
+                "id": "9e4788bd-9f33-4531-8923-913fb46afc7a",
+                "itemId": "productName",
+                "type": "required_missing",
+                "message": "你想做的东西叫什么名字？",
+                "askedAt": "2026-12-28T15:24:47.305Z"
+              },
+              {
+                "id": "b9c91360-8a75-45de-8d3e-84807b492281",
+                "itemId": "whatItDoes",
+                "type": "required_missing",
+                "message": "它是什么？大概怎么运作？",
+                "askedAt": "2026-12-28T15:24:47.305Z"
+              },
+              {
+                "id": "f27b2056-4778-4e65-abc4-ffb5fa39f1ce",
+                "itemId": "targetUsers",
+                "type": "required_missing",
+                "message": "给谁用？（目标用户是谁）",
+                "askedAt": "2026-12-28T15:24:47.305Z"
+              },
+              {
+                "id": "a900c911-132c-4b7b-b865-4364d39d8bdd",
+                "itemId": "solveWhat",
+                "type": "required_missing",
+                "message": "为他们解决什么问题，或帮他们实现什么？",
+                "askedAt": "2026-12-28T15:24:47.305Z"
+              },
+              {
+                "id": "27505ed6-b76e-43b5-a89d-ffa43961eeef",
+                "itemId": "pain",
+                "type": "required_missing",
+                "message": "目前遇到的困难是什么？",
+                "askedAt": "2026-12-28T15:24:47.305Z"
+              },
+              {
+                "id": "234060b2-249f-4fe3-b202-28b83131d5f1",
+                "itemId": "successLook",
+                "type": "required_missing",
+                "message": "做好了怎么算成功？你希望它帮你省多少时间 / 少出多少错？",
+                "askedAt": "2026-12-28T15:24:47.305Z"
+              }
+            ],
+            "allConfirmed": false,
+            "openQuestions": [],
+            "createdAt": "2026-12-28T15:24:47.302Z",
+            "updatedAt": "2026-12-28T15:24:47.304Z",
+            "stopReady": false,
+            "vibecodingOk": true,
+            "activeItemIds": [
+              "productName",
+              "whatItDoes",
+              "targetUsers",
+              "solveWhat",
+              "deliverForm",
+              "pain",
+              "successLook"
+            ],
+            "activeCount": 7,
+            "missingRequired": [
+              "productName",
+              "whatItDoes",
+              "targetUsers",
+              "solveWhat",
+              "pain",
+              "successLook"
+            ]
+          }
+        },
+        {
+          "seq": 2,
+          "type": "answer",
+          "userId": "15b7a21f-d4fe-45e1-b44a-ef032714fabb",
+          "at": "2026-12-28T15:26:18.551Z",
+          "payload": {
+            "answers": [
+              {
+                "id": "productName",
+                "value": "已补充说明"
+              },
+              {
+                "id": "whatItDoes",
+                "value": "已补充说明"
+              },
+              {
+                "id": "targetUsers",
+                "value": "自由行游客"
+              },
+              {
+                "id": "solveWhat",
+                "value": "已补充说明"
+              },
+              {
+                "id": "pain",
+                "value": "已补充说明"
+              },
+              {
+                "id": "successLook",
+                "value": "已补充说明"
+              }
+            ]
+          },
+          "snapshot": {
+            "specVersion": "v1",
+            "id": "703cff3f-f7fc-4a14-b7ea-3e893ad39f4c",
+            "projectId": "72fe9668-991d-4bb9-bc4b-5c734897b2d3",
+            "baseline": "initial_input_v1",
+            "baselineText": "我想做一个旅行画布，根据出行日期、目的地、出行方式、人数和天气规划行程，以画布形式按天展示路线",
+            "gear": 0,
+            "gearReason": "未检出升级信号，按轻量小工具处理",
+            "gearLabel": "轻量小工具",
+            "signals": {
+              "hasExternalSystem": false,
+              "hasHardConstraint": false,
+              "hasCompliance": false
+            },
+            "items": [
+              {
+                "id": "productName",
+                "value": "已补充说明",
+                "source": "answer",
+                "evidence": "已补充说明",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:26:18.549Z"
+              },
+              {
+                "id": "whatItDoes",
+                "value": "已补充说明",
+                "source": "answer",
+                "evidence": "已补充说明",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:26:18.549Z"
+              },
+              {
+                "id": "deliverForm",
+                "value": "web",
+                "source": "answer",
+                "evidence": "web",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:24:47.302Z"
+              },
+              {
+                "id": "targetUsers",
+                "value": "自由行游客",
+                "source": "answer",
+                "evidence": "自由行游客",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:26:18.549Z"
+              },
+              {
+                "id": "solveWhat",
+                "value": "已补充说明",
+                "source": "answer",
+                "evidence": "已补充说明",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:26:18.549Z"
+              },
+              {
+                "id": "pain",
+                "value": "已补充说明",
+                "source": "answer",
+                "evidence": "已补充说明",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:26:18.549Z"
+              },
+              {
+                "id": "successLook",
+                "value": "已补充说明",
+                "source": "answer",
+                "evidence": "已补充说明",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:26:18.549Z"
+              }
+            ],
+            "projectKind": "software",
+            "deliverForm": "web",
+            "profileDraft": {
+              "who": "自由行游客",
+              "what": "已补充说明",
+              "pain": "已补充说明",
+              "goal": "已补充说明",
+              "notDo": "",
+              "constraint": "",
+              "context": "",
+              "productName": "已补充说明",
+              "solveWhat": "已补充说明"
+            },
+            "blockers": [],
+            "allConfirmed": false,
+            "openQuestions": [],
+            "createdAt": "2026-12-28T15:24:47.302Z",
+            "updatedAt": "2026-12-28T15:26:18.551Z",
+            "stopReady": true,
+            "vibecodingOk": true,
+            "activeItemIds": [
+              "productName",
+              "whatItDoes",
+              "targetUsers",
+              "solveWhat",
+              "deliverForm",
+              "pain",
+              "successLook"
+            ],
+            "activeCount": 7,
+            "missingRequired": [],
+            "status": "in_progress"
+          }
+        },
+        {
+          "seq": 3,
+          "type": "complete",
+          "userId": "15b7a21f-d4fe-45e1-b44a-ef032714fabb",
+          "at": "2026-12-28T15:26:22.600Z",
+          "payload": {},
+          "snapshot": {
+            "specVersion": "v1",
+            "id": "703cff3f-f7fc-4a14-b7ea-3e893ad39f4c",
+            "projectId": "72fe9668-991d-4bb9-bc4b-5c734897b2d3",
+            "baseline": "initial_input_v1",
+            "baselineText": "我想做一个旅行画布，根据出行日期、目的地、出行方式、人数和天气规划行程，以画布形式按天展示路线",
+            "gear": 0,
+            "gearReason": "未检出升级信号，按轻量小工具处理",
+            "gearLabel": "轻量小工具",
+            "signals": {
+              "hasExternalSystem": false,
+              "hasHardConstraint": false,
+              "hasCompliance": false
+            },
+            "items": [
+              {
+                "id": "productName",
+                "value": "已补充说明",
+                "source": "answer",
+                "evidence": "已补充说明",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:26:18.549Z"
+              },
+              {
+                "id": "whatItDoes",
+                "value": "已补充说明",
+                "source": "answer",
+                "evidence": "已补充说明",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:26:18.549Z"
+              },
+              {
+                "id": "deliverForm",
+                "value": "web",
+                "source": "answer",
+                "evidence": "web",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:24:47.302Z"
+              },
+              {
+                "id": "targetUsers",
+                "value": "自由行游客",
+                "source": "answer",
+                "evidence": "自由行游客",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:26:18.549Z"
+              },
+              {
+                "id": "solveWhat",
+                "value": "已补充说明",
+                "source": "answer",
+                "evidence": "已补充说明",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:26:18.549Z"
+              },
+              {
+                "id": "pain",
+                "value": "已补充说明",
+                "source": "answer",
+                "evidence": "已补充说明",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:26:18.549Z"
+              },
+              {
+                "id": "successLook",
+                "value": "已补充说明",
+                "source": "answer",
+                "evidence": "已补充说明",
+                "confirmedByUser": true,
+                "status": "confirmed",
+                "updatedAt": "2026-12-28T15:26:18.549Z"
+              }
+            ],
+            "projectKind": "software",
+            "deliverForm": "web",
+            "profileDraft": {
+              "who": "自由行游客",
+              "what": "已补充说明",
+              "pain": "已补充说明",
+              "goal": "已补充说明",
+              "notDo": "",
+              "constraint": "",
+              "context": "",
+              "productName": "已补充说明",
+              "solveWhat": "已补充说明"
+            },
+            "blockers": [],
+            "allConfirmed": true,
+            "openQuestions": [],
+            "createdAt": "2026-12-28T15:24:47.302Z",
+            "updatedAt": "2026-12-28T15:26:18.551Z",
+            "stopReady": true,
+            "vibecodingOk": true,
+            "activeItemIds": [
+              "productName",
+              "whatItDoes",
+              "targetUsers",
+              "solveWhat",
+              "deliverForm",
+              "pain",
+              "successLook"
+            ],
+            "activeCount": 7,
+            "missingRequired": [],
+            "status": "confirmed"
+          }
+        }
+      ],
+      "final": {
+        "specVersion": "v1",
+        "id": "703cff3f-f7fc-4a14-b7ea-3e893ad39f4c",
+        "projectId": "72fe9668-991d-4bb9-bc4b-5c734897b2d3",
+        "baseline": "initial_input_v1",
+        "baselineText": "我想做一个旅行画布，根据出行日期、目的地、出行方式、人数和天气规划行程，以画布形式按天展示路线",
+        "gear": 0,
+        "gearReason": "未检出升级信号，按轻量小工具处理",
+        "gearLabel": "轻量小工具",
+        "signals": {
+          "hasExternalSystem": false,
+          "hasHardConstraint": false,
+          "hasCompliance": false
+        },
+        "items": [
+          {
+            "id": "productName",
+            "value": "已补充说明",
+            "source": "answer",
+            "evidence": "已补充说明",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:26:18.549Z"
+          },
+          {
+            "id": "whatItDoes",
+            "value": "已补充说明",
+            "source": "answer",
+            "evidence": "已补充说明",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:26:18.549Z"
+          },
+          {
+            "id": "deliverForm",
+            "value": "web",
+            "source": "answer",
+            "evidence": "web",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:24:47.302Z"
+          },
+          {
+            "id": "targetUsers",
+            "value": "自由行游客",
+            "source": "answer",
+            "evidence": "自由行游客",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:26:18.549Z"
+          },
+          {
+            "id": "solveWhat",
+            "value": "已补充说明",
+            "source": "answer",
+            "evidence": "已补充说明",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:26:18.549Z"
+          },
+          {
+            "id": "pain",
+            "value": "已补充说明",
+            "source": "answer",
+            "evidence": "已补充说明",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:26:18.549Z"
+          },
+          {
+            "id": "successLook",
+            "value": "已补充说明",
+            "source": "answer",
+            "evidence": "已补充说明",
+            "confirmedByUser": true,
+            "status": "confirmed",
+            "updatedAt": "2026-12-28T15:26:18.549Z"
+          }
+        ],
+        "projectKind": "software",
+        "deliverForm": "web",
+        "profileDraft": {
+          "who": "自由行游客",
+          "what": "已补充说明",
+          "pain": "已补充说明",
+          "goal": "已补充说明",
+          "notDo": "",
+          "constraint": "",
+          "context": "",
+          "productName": "已补充说明",
+          "solveWhat": "已补充说明"
+        },
+        "blockers": [],
+        "allConfirmed": true,
+        "openQuestions": [],
+        "createdAt": "2026-12-28T15:24:47.302Z",
+        "updatedAt": "2026-12-28T15:26:18.551Z",
+        "stopReady": true,
+        "vibecodingOk": true,
+        "activeItemIds": [
+          "productName",
+          "whatItDoes",
+          "targetUsers",
+          "solveWhat",
+          "deliverForm",
+          "pain",
+          "successLook"
+        ],
+        "activeCount": 7,
+        "missingRequired": [],
+        "status": "confirmed"
+      },
+      "status": "confirmed",
+      "createdAt": "2026-12-28T15:24:47.305Z",
+      "updatedAt": "2026-12-28T15:26:22.601Z"
+    }
+  },
+  "llmProfiles": {
+    "strong_1": {
+      "id": "strong_1",
+      "name": "Dubao2.1pro",
+      "source": "platform_ark",
+      "baseUrl": "https://ark.cn-beijing.volces.com/api/v3/",
+      "apiKey": "",
+      "model": "doubao-seed-2-1-pro-260915",
+      "tier": "strong",
+      "role": "primary",
+      "createdAt": "2026-11-25T13:12:42.458Z",
+      "updatedAt": "2026-11-26T12:22:55.349Z"
+    },
+    "strong_2": {
+      "id": "strong_2",
+      "name": "GLM",
+      "source": "platform_ark",
+      "baseUrl": "https://ark.cn-beijing.volces.com/api/v3/",
+      "apiKey": "",
+      "model": "glm-5-2-260617",
+      "tier": "strong",
+      "role": "backup",
+      "createdAt": "2026-11-25T13:12:42.458Z",
+      "updatedAt": "2026-11-26T12:19:13.269Z"
+    },
+    "medium": {
+      "id": "medium",
+      "name": "Deepseek",
+      "source": "platform_ark",
+      "baseUrl": "https://ark.cn-beijing.volces.com/api/v3",
+      "apiKey": "",
+      "model": "deepseek-v4-pro-ga-260813",
+      "tier": "medium",
+      "role": "solo",
+      "createdAt": "2026-11-25T13:12:42.458Z",
+      "updatedAt": "2026-11-26T12:20:08.394Z"
+    },
+    "fast": {
+      "id": "fast",
+      "name": "Doubao 2.1 Turbo ",
+      "source": "platform_ark",
+      "baseUrl": "https://ark.cn-beijing.volces.com/api/v3/",
+      "apiKey": "",
+      "model": "doubao-seed-2-1-turbo-260628",
+      "tier": "fast",
+      "role": "solo",
+      "createdAt": "2026-11-25T13:12:42.458Z",
+      "updatedAt": "2026-11-26T12:24:12.842Z"
+    }
+  },
+  "agentBindings": {}
+}

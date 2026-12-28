@@ -1,0 +1,163 @@
+{
+  "templateVersion": "needs-intake-v1",
+  "title": "项目初始信息",
+  "intro": "用你自己的话描述你想做的东西。填得越具体，后面 AI 帮你拆得越准。不确定的地方可以先跳过，AI 会接着问你。",
+  "items": [
+    {
+      "id": "productName",
+      "label": "产品名",
+      "ask": "你想做的东西叫什么名字？",
+      "example": "「周报小助手」",
+      "owner": "product",
+      "required": true,
+      "kind": "text",
+      "activatesAt": 0,
+      "feeds": ["agents.项目一句话", "proposal.标题"]
+    },
+    {
+      "id": "whatItDoes",
+      "label": "它是什么 · 怎么运作",
+      "ask": "它是什么？大概怎么运作？",
+      "example": "「打开网页，把一周要点粘进去，点生成，得到四段周报」",
+      "owner": "product",
+      "required": true,
+      "kind": "textarea",
+      "activatesAt": 0,
+      "feeds": ["proposal.目标What", "proposal.范围In"]
+    },
+    {
+      "id": "targetUsers",
+      "label": "给谁用",
+      "ask": "给谁用？（目标用户是谁）",
+      "example": "「我自己，每周要交周报的上班族」",
+      "owner": "product",
+      "required": true,
+      "kind": "text",
+      "activatesAt": 0,
+      "feeds": ["proposal.用户与场景", "proposal.背景Why"]
+    },
+    {
+      "id": "solveWhat",
+      "label": "解决什么问题",
+      "ask": "为他们解决什么问题，或帮他们实现什么？",
+      "example": "「不用每次从零手抄，少漏项」",
+      "owner": "product",
+      "required": true,
+      "kind": "textarea",
+      "activatesAt": 0,
+      "feeds": ["proposal.背景Why", "proposal.目标What"]
+    },
+    {
+      "id": "deliverForm",
+      "label": "产品展现形式",
+      "ask": "它以什么形式存在？",
+      "example": "网页应用 / 手机App / 智能体 / 命令行",
+      "owner": "architecture",
+      "required": true,
+      "kind": "choice",
+      "gate": "vibecoding_fit",
+      "activatesAt": 0,
+      "options": [
+        { "value": "web", "label": "网页应用（浏览器打开就能用）", "software": true },
+        { "value": "app", "label": "手机 App", "software": true },
+        { "value": "agent", "label": "智能体 / 对话机器人", "software": true },
+        { "value": "cli", "label": "命令行 / 脚本", "software": true },
+        { "value": "browser_ext", "label": "浏览器扩展", "software": true },
+        { "value": "mini_program", "label": "微信小程序", "software": true },
+        { "value": "other", "label": "其它（含实体产品 / 硬件）", "software": false }
+      ],
+      "feeds": ["proposal.范围In", "proposal.非目标"]
+    },
+    {
+      "id": "deliverDetail",
+      "label": "跑在哪 · 给谁用",
+      "ask": "（软件类）它跑在哪里？给谁用？",
+      "example": "「手机浏览器打开，只有我自己用」",
+      "owner": "architecture",
+      "required": true,
+      "kind": "text",
+      "dependsOn": { "id": "deliverForm", "software": true },
+      "activatesAt": 0.15,
+      "feeds": ["proposal.用户与场景", "proposal.技术约束"]
+    },
+    {
+      "id": "pain",
+      "label": "现在的困难",
+      "ask": "目前遇到的困难是什么？",
+      "example": "「每周五手抄 40 分钟，还漏项」",
+      "owner": "product",
+      "required": true,
+      "kind": "textarea",
+      "activatesAt": 0,
+      "feeds": ["proposal.背景Why"]
+    },
+    {
+      "id": "successLook",
+      "label": "怎么算成功",
+      "ask": "做好了怎么算成功？你希望它帮你省多少时间 / 少出多少错？",
+      "example": "「以前 40 分钟，现在 10 分钟内搞定，四段都有内容」",
+      "owner": "product",
+      "required": true,
+      "kind": "text",
+      "activatesAt": 0,
+      "feeds": ["proposal.验收标准", "agents.成功标准"]
+    },
+    {
+      "id": "notDo",
+      "label": "这次先不做",
+      "ask": "这次先不做哪些？（避免越做越大）",
+      "example": "「先不做多人协作、不接公司 OA」",
+      "owner": "product",
+      "required": true,
+      "kind": "textarea",
+      "activatesAt": 0.35,
+      "feeds": ["proposal.范围Out", "proposal.非目标"]
+    },
+    {
+      "id": "externalInterface",
+      "label": "外部对接",
+      "ask": "需要对接哪些外部系统 / 接口？（如：第三方 API、支付、推送）",
+      "example": "「对接公司 OA 拉周报模板，结果推送到企业微信」",
+      "owner": "architecture",
+      "required": true,
+      "kind": "textarea",
+      "activatesAt": 0.45,
+      "requires": { "signal": "hasExternalSystem" },
+      "feeds": ["proposal.范围In", "proposal.风险与未知"]
+    },
+    {
+      "id": "constraint",
+      "label": "一定要满足的要求",
+      "ask": "有没有一定要满足的要求？（如：数据不上传、必须能离线用）",
+      "example": "「数据只存在我自己手机里，不上传」",
+      "owner": "architecture",
+      "required": false,
+      "kind": "text",
+      "activatesAt": 0.6,
+      "requires": { "signal": "hasHardConstraint" },
+      "feeds": ["proposal.技术约束", "proposal.风险与未知"]
+    },
+    {
+      "id": "compliance",
+      "label": "合规 / 审计",
+      "ask": "有没有合规、审计、数据留痕方面的硬要求？",
+      "example": "「操作要记审计日志，满足等保要求」",
+      "owner": "architecture",
+      "required": true,
+      "kind": "textarea",
+      "activatesAt": 0.75,
+      "requires": { "signal": "hasCompliance" },
+      "feeds": ["proposal.风险与未知", "proposal.非功能"]
+    }
+  ],
+  "completion": {
+    "rule": "downstream_unblocked",
+    "note": "完成判定 = vibecoding 适配 + 已激活的 required 条目 blockers 清零（下游决策无阻塞），不设固定条目数/轮次上限。",
+    "gates": ["vibecoding_fit", "allConfirmed"]
+  },
+  "vibecodingGate": {
+    "rule": "only_software",
+    "rejectIf": "deliverForm.options[software=false]",
+    "rejectMessage": "本流程只服务软件应用。如果你的项目里有软件部分（如配套 App、管理后台、控制程序），请重新描述那个软件部分。"
+  }
+}

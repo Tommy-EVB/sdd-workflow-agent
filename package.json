@@ -1,0 +1,14 @@
+{
+  "name": "ch07-sdd-workflow",
+  "version": "0.1.0",
+  "description": "实验17 基于多智能体协作的规范驱动开发(SDD)工作流智能体 - 数字员工",
+  "main": "src/web/index.js",
+  "scripts": {
+    "start": "node src/web/index.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "express": "^4.19.2"
+  }
+}
