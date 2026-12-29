@@ -10,8 +10,8 @@
 
 | 档位 | 绑定 Agent | 说明 |
 |---|---|---|
-| `fast` | `intake_pairing` | 首输配对、结构化抽取 |
-| `medium` | `intake_wording` | 自然追问与示例措辞 |
+| `fast` | `questionnaire_compare` | 初始输入与问卷逐题比对、结构化完整性判定 |
+| `medium` | 预留档位 | 高阶补答复核（当前由确定性规则完成） |
 | `strong_1` | `srs_pm` / `srs_architect` / `sdd_generation` | 复杂推理；主备互换不降级 |
 | `strong_2` | 上者 failover | 主不可用时互换 |
 
@@ -23,8 +23,7 @@
 |---|---|---|
 | 产品经理 PM | `src/agents/srs-agent/pm.js` | `agents/srs_pm/system.j2`、`task.j2` |
 | 架构师 | `src/agents/srs-agent/architect.js` | `agents/srs_architect/system.j2` |
-| 首输配对 | `src/agents/needs-intake/pair.js` | 说明见 `agents/needs_intake/README.md` |
-| 定向追问 | `src/agents/needs-intake/turn.js` | 说明见 `agents/needs_intake/README.md` |
+| 问卷完整性检查智能体 | `src/agents/questionnaire/compare.js` | 说明见 `agents/questionnaire/README.md` |
 | SDD 五 agent | `src/agents/sdd-agents/{doc,proposal,contract,design,tasks}.js` | 各文件头部注释含硬性约束 |
 | 三层验收 | `src/agents/sdd-agents/verify.js` | 文件头部注释含"绝不编造已通过"红线 |
 

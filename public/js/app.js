@@ -25,11 +25,11 @@ const CHANGE_LABEL = { unchanged: '未变化', clarified: '细化', narrowed: '�
 const BY_LABEL = { user_stated: '你亲口说', ai_suggestion: 'AI 建议', derived: '推算' };
 
 function steps(p) {
-  // 新链路：需求采集 → SRS 分析 → SDD 生成 → 导出（模块一/二/三）
-  if (p.intakeStatus !== undefined && p.intakeStatus !== null) {
+  // 新链路：立项问卷 → SRS 分析 → SDD 生成 → 导出（模块一/二/三）
+  if (p.intakeConfirmed !== undefined) {
     const s = [
-      { k: 'intake', t: '需求采集', on: true },
-      { k: 'intakeDone', t: '采集完成', on: !!p.intakeConfirmed },
+      { k: 'intake', t: '立项问卷', on: true },
+      { k: 'intakeDone', t: '问卷完成', on: !!p.intakeConfirmed },
       { k: 'srs', t: 'SRS 分析', on: !!p.srsReady },
       { k: 'srsDone', t: 'SRS 确认', on: !!p.srsConfirmed },
       { k: 'sdd', t: 'SDD 生成', on: !!p.sddReady },
@@ -63,67 +63,125 @@ function steps(p) {
   return `<div class="stepbar">${s.map(x => `<span class="${x.on ? 'on' : ''}">${x.t}</span>`).join('')}</div>`;
 }
 
-// ---------- 渲染入口 ----------
+// ---------- 渲染入口（本地免登录：首屏直接进入 LLM 接入配置或工作台）----------
 function render() {
   if (!state.boot) { $app.innerHTML = '<div class="empty"><span class="spin"></span>加载中…</div>'; return; }
-  if (!state.boot.initialized) return renderInit();
-  if (!state.boot.user) return renderLogin();
+  if (state.view === 'setup') return renderSetup();
   if (state.view === 'home') return renderHome();
   if (state.view === 'intake') return renderIntakeWizard();
   if (state.view === 'settings') return renderSettings();
   return renderProject();
 }
 
-// ---------- 引导页：设置唯一管理员 ----------
-function renderInit() {
-  $app.innerHTML = `
-  <div class="topbar"><div class="title">SDD 立项工作室</div><div class="right"><span class="tag">个人模式</span></div></div>
-  <div class="card">
-    <h2>初始化管理员账户</h2>
-    <p class="notice">当前部署为「个人自用」模式：仅一个管理员账户，注册入口永久关闭。该账户拥有全部权限。</p>
-    <label>邮箱</label><input class="input" id="init-email" type="email" placeholder="you@example.com">
-    <label>密码（至少 6 位）</label><input class="input" id="init-pwd" type="password" placeholder="••••••">
-    <label>显示名称</label><input class="input" id="init-name" placeholder="管理员">
-    ${state.error ? `<p style="color:var(--danger);font-size:13px">${esc(state.error)}</p>` : ''}
-    <div style="margin-top:16px"><button class="btn primary" id="btn-init">创建并进入</button></div>
-  </div>`;
-  document.getElementById('btn-init').onclick = async () => {
-    state.error = '';
-    try {
-      await api('/admin/init', { method: 'POST', body: {
-        email: document.getElementById('init-email').value.trim(),
-        password: document.getElementById('init-pwd').value,
-        displayName: document.getElementById('init-name').value.trim() || '管理员',
-      }});
-      await boot(); state.view = 'home'; render();
-    } catch (e) { state.error = e.message; render(); }
-  };
-}
+// ---------- 启动页：LLM 接入配置（取代原登录页 / 初始化引导页）----------
+function renderSetup() {
+  const s = (state.boot && state.boot.llmSetup) || {};
+  const ready = !!(state.boot && state.boot.llmReady);
+  const sources = [
+    ['byok', '自定义 BYOK（OpenAI 兼容）'],
+    ['platform_ark', '方舟（Volces）'],
+    ['platform_hunyuan', '混元（Tencent）'],
+  ];
 
-// ---------- 登录 ----------
-function renderLogin() {
   $app.innerHTML = `
-  <div class="topbar"><div class="title">SDD 立项工作室</div><div class="right"><span class="tag">个人模式</span></div></div>
-  <div class="card" style="max-width:420px;margin:40px auto">
-    <h2>管理员登录</h2>
-    <p class="notice">本部署未开放注册。</p>
-    <label>邮箱</label><input class="input" id="lg-email" type="email">
-    <label>密码</label><input class="input" id="lg-pwd" type="password">
-    ${state.error ? `<p style="color:var(--danger);font-size:13px">${esc(state.error)}</p>` : ''}
-    <div style="margin-top:16px"><button class="btn primary" id="btn-login">登录</button></div>
+  <div class="topbar">
+    <div class="title">SDD 立项工作室 · LLM 接入配置</div>
+    <div class="right"><span class="tag">本地免登录模式</span></div>
+  </div>
+
+  <div class="card" style="max-width:760px;margin:24px auto">
+    <h2>${ready ? 'LLM 接入信息' : '首次启动 · 请填写 LLM 接入信息'}</h2>
+    <p class="notice">需求采集、SRS 分析与 SDD 生成都需要调用大模型。请填写服务商提供的
+      <b>Base URL</b>、<b>模型名称（Model Name / 模型 ID）</b> 与 <b>API Key</b>，
+      保存后即可进入工作台。API Key 仅保存在本地 <code>data/db.json</code>，加密存储且不回显明文。</p>
+
+    <label>Base URL <span style="color:var(--danger)">* 必填</span></label>
+    <input class="input" id="st-url" value="${esc(s.baseUrl)}" placeholder="https://api.example.com/v1">
+    <p class="notice" style="margin:4px 0 10px">OpenAI 兼容地址，程序自动拼接 <code>/chat/completions</code>；末尾斜杠会自动去除。</p>
+
+    <label>模型名称 / Model Name <span style="color:var(--danger)">* 必填</span></label>
+    <input class="input" id="st-model" value="${esc(s.model)}" placeholder="例如 doubao-seed-1-6 / deepseek-chat / gpt-4o-mini">
+
+    <label>API Key <span style="color:var(--danger)">* ${s.hasKey ? '留空则沿用已保存的 Key' : '必填'}</span></label>
+    <input class="input" id="st-key" type="password" autocomplete="off"
+           placeholder="${s.hasKey ? '已保存 ' + esc(s.apiKeyMasked) + '，留空则不修改' : 'sk-...'}">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">
+      <div><label>服务商来源</label>
+        <select class="sel" id="st-source">
+          ${sources.map(([k, v]) => `<option value="${k}" ${s.source === k ? 'selected' : ''}>${v}</option>`).join('')}
+        </select>
+      </div>
+      <div><label>配置名称（可选）</label>
+        <input class="input" id="st-name" value="${esc(s.name)}" placeholder="如 我的方舟 Key">
+      </div>
+    </div>
+
+    <div id="st-result" class="notice" style="margin-top:12px;min-height:20px"></div>
+
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" id="btn-st-test">① 测试 API Key 是否可用</button>
+      <button class="btn primary" id="btn-st-save">② 保存并进入工作台 →</button>
+      <button class="btn sm ghost" id="btn-st-settings">高级配置（四档位）</button>
+      <button class="btn sm ghost" id="btn-st-skip">${ready ? '返回工作台' : '跳过，稍后配置'}</button>
+    </div>
+    <p class="notice" style="margin-top:14px">保存会把这组信息应用到全部 <b>4 个强度档位</b>
+      （强推理主 / 备、中等、快速），使各 Agent 都能真实调用；之后可在「高级配置」里逐档更换模型。
+      当前已配置完整档位：${s.configuredProfiles || 0} / 4。</p>
   </div>`;
-  const go = async () => {
-    state.error = '';
-    try {
-      await api('/login', { method: 'POST', body: {
-        email: document.getElementById('lg-email').value.trim(),
-        password: document.getElementById('lg-pwd').value,
-      }});
-      await boot(); state.view = 'home'; render();
-    } catch (e) { state.error = e.message; render(); }
+
+  const vals = () => ({
+    baseUrl: document.getElementById('st-url').value.trim(),
+    model: document.getElementById('st-model').value.trim(),
+    apiKey: document.getElementById('st-key').value.trim(),
+    source: document.getElementById('st-source').value,
+    name: document.getElementById('st-name').value.trim(),
+  });
+  const result = (msg, ok) => {
+    const el = document.getElementById('st-result');
+    if (el) { el.textContent = msg; el.style.color = ok ? 'var(--success)' : 'var(--danger)'; }
   };
-  document.getElementById('btn-login').onclick = go;
-  document.getElementById('lg-pwd').onkeydown = e => { if (e.key === 'Enter') go(); };
+
+  // 测试按钮：直接把表单值发给后端真实调用一次 /chat/completions，验证 Key 是否可用
+  document.getElementById('btn-st-test').onclick = async () => {
+    const v = vals();
+    const btn = document.getElementById('btn-st-test');
+    if (!v.baseUrl || !v.model) { result('✗ 请先填写 Base URL 与模型名称', false); return; }
+    if (!v.apiKey && !s.hasKey) { result('✗ 请先填写 API Key', false); return; }
+    result('测试中…（最长 30 秒）', true);
+    btn.disabled = true;
+    try {
+      const body = v.apiKey
+        ? { baseUrl: v.baseUrl, model: v.model, apiKey: v.apiKey }
+        : { profileId: 'strong_1' }; // 未填新 Key → 测已保存的档位
+      const r = await api('/llm-test', { method: 'POST', body });
+      if (r.ok) {
+        result(`✓ API Key 可用 · 连通 ${r.ms}ms · 模型 ${r.model || v.model} 回复：${r.reply || 'OK'}${v.apiKey ? '' : '（使用已保存的 Key）'}`, true);
+      } else {
+        const hint = r.code === 'HTTP_401' || r.code === 'HTTP_403' ? '（Key 无效或已过期，请检查是否复制完整）'
+          : r.code === 'HTTP_404' ? '（Base URL 或模型名称不存在，检查路径是否带 /v1 或 /api/v3）'
+          : r.code === 'NETWORK' ? '（地址不可达，检查网络与代理）' : '';
+        result(`✗ ${r.code || 'FAIL'} · ${r.error || '未知错误'} ${hint}`, false);
+      }
+    } catch (e) { result('✗ 测试请求失败：' + e.message, false); }
+    finally { btn.disabled = false; }
+  };
+
+  document.getElementById('btn-st-save').onclick = async () => {
+    const v = vals();
+    if (!v.baseUrl || !v.model) { result('✗ Base URL 与模型名称必填', false); return; }
+    if (!v.apiKey && !s.hasKey) { result('✗ 首次接入必须填写 API Key', false); return; }
+    try {
+      const r = await api('/llm-setup', { method: 'POST', body: v });
+      if (!r.ok) { result('✗ 保存失败', false); return; }
+      state.notice = 'LLM 接入信息已保存';
+      await boot();
+      state.view = 'home'; render();
+    } catch (e) { result('✗ 保存失败：' + e.message, false); }
+  };
+
+  document.getElementById('btn-st-settings').onclick = () => { state.view = 'settings'; render(); };
+  document.getElementById('btn-st-skip').onclick = () => { state.view = 'home'; render(); };
 }
 
 // ---------- 首页：项目列表 + 新建 ----------
@@ -132,11 +190,17 @@ function renderHome() {
   <div class="topbar">
     <div class="title">SDD 立项工作室</div>
     <div class="right">
-      <span>${esc(state.boot.user.displayName)}</span>
-      <button class="btn sm ghost" id="btn-settings">LLM 配置</button>
-      <button class="btn sm ghost" id="btn-logout">退出</button>
+      <span>${esc((state.boot.user && state.boot.user.displayName) || '本地用户')}</span>
+      <button class="btn sm ghost" id="btn-settings">LLM 接入配置</button>
     </div>
   </div>
+
+  ${!state.boot.llmReady ? `
+  <div class="card" style="border-left:3px solid var(--danger)">
+    <strong>尚未配置 LLM 接入信息</strong>
+    <p class="notice">需求采集、SRS 分析与 SDD 生成需要调用大模型，请先填写 Base URL、模型名称与 API Key，并用「测试 API Key 是否可用」按钮验证。</p>
+    <button class="btn sm primary" id="btn-goto-setup">去配置</button>
+  </div>` : ''}
 
   <div class="card">
     <h2>新建立项</h2>
@@ -160,12 +224,11 @@ function renderHome() {
     <div id="plist" class="empty">加载中…</div>
   </div>`;
 
-  document.getElementById('btn-logout').onclick = async () => {
-    await api('/logout', { method: 'POST' }); await boot(); render();
-  };
   document.getElementById('btn-settings').onclick = () => {
     state.view = 'settings'; render();
   };
+  const goSetup = document.getElementById('btn-goto-setup');
+  if (goSetup) goSetup.onclick = () => { state.view = 'setup'; render(); };
   document.getElementById('btn-create').onclick = async () => {
     const title = document.getElementById('np-title').value.trim();
     const problem = document.getElementById('np-problem').value.trim();
@@ -175,8 +238,12 @@ function renderHome() {
         title, type: document.getElementById('np-type').value, problemStatement: problem,
       }});
       state.project = project; state.view = 'intake';
-      state.intake = { projectId: project.id, initialText: problem, deliverForm: '', tpl: null, spec: null, missing: [], stopReady: false };
-      await loadIntakeTemplate();
+      state.intake = {
+        projectId: project.id, initialText: problem, tpl: null,
+        started: false, covered: [], questions: [], reasons: {}, answers: [],
+        completeness: null, complete: false, spec: null, note: '',
+      };
+      await loadQuestionnaireTemplate();
       render();
     } catch (e) { alert(e.message); }
   };
@@ -184,103 +251,59 @@ function renderHome() {
   loadProjects();
 }
 
-async function loadIntakeTemplate() {
+async function loadQuestionnaireTemplate() {
   try {
-    const { template } = await api('/intake/template');
+    const { template } = await api('/questionnaire/template');
     state.intake.tpl = template;
   } catch (e) {
-    alert('加载需求模板失败：' + e.message);
+    alert('加载问卷模板失败：' + e.message);
   }
 }
 
-// ---------- 需求采集向导（needs-intake）----------
+// ---------- 模块一 · 立项问卷向导（取代原 needs-intake 定向问诊）----------
+// 流程：初始输入 → 智能体与问卷逐题比对完整性 → 只补缺失题 → 确认生成 NeedsSpec
 function renderIntakeWizard() {
   const it = state.intake;
-  if (!it || !it.tpl) { $app.innerHTML = '<div class="empty"><span class="spin"></span>加载中…</div>'; return; }
+  if (!it) { $app.innerHTML = '<div class="empty">请先从首页创建一个立项。</div>'; return; }
+  const title = esc(state.project?.title || '立项');
+  const covered = it.covered || [];
+  const tplQuestions = (it.tpl && it.tpl.questions) || [];
 
-  // 分步：1=自由描述  2=补齐表单  3=劝退
-  if (it.rejected) {
-    // vibecoding 劝退页
+  // 完成页：问卷已完整，展示逐题结果并生成 NeedsSpec
+  if (it.complete) {
+    const items = tplQuestions.map(q => {
+      const a = (it.answers || []).find(x => x.id === q.id);
+      const c = covered.find(x => x.id === q.id);
+      const opt = q.kind === 'choice' ? (q.options || []).find(o => o.value === (a && a.value)) : null;
+      const val = a ? (opt ? opt.label : a.value) : '';
+      return { q, val, fromInitial: !!(c && (!a || a.evidence)), evidence: c ? c.evidence : '' };
+    }).filter(x => x.val);
     $app.innerHTML = `
     <div class="topbar">
-      <div class="title" id="btn-back" style="cursor:pointer">← 返回</div>
-      <div class="right"><span class="tag danger">不适用</span></div>
+      <div class="title" id="btn-back" style="cursor:pointer">← ${title}</div>
+      <div class="right"><span class="tag ok">问卷完整</span></div>
     </div>
+    ${steps({ intakeConfirmed: true })}
     <div class="card">
-      <h2>⚠️ 本流程暂不支持该类项目</h2>
-      <p class="notice">${esc(it.rejectMessage || '本流程只服务软件应用。')}</p>
-      <div style="margin-top:14px"><button class="btn primary" id="btn-retry">重新描述</button></div>
-    </div>`;
-    document.getElementById('btn-back').onclick = () => { state.view = 'home'; render(); };
-    document.getElementById('btn-retry').onclick = () => { state.view = 'home'; render(); };
-    return;
-  }
-
-  const items = it.tpl.items || [];
-  const turnData = it.turn;
-  const asks = (turnData && turnData.asks) || [];
-
-  // 如果还有定向追问（blockers 未清零），渲染追问界面
-  if (!it.stopReady && asks.length > 0) {
-    // 已识别条目概览（折叠展示，让用户看到已确认了哪些）
-    const confirmedSpec = (it.spec?.items || []).filter(s => s.status === 'confirmed');
-    const ownerLabel = { product: '产品视角', architecture: '架构视角' };
-    const kindLabel = { conflict: '矛盾裁决', inferred: '推断确认', missing: '待补充' };
-    $app.innerHTML = `
-    <div class="topbar">
-      <div class="title" id="btn-back" style="cursor:pointer">← ${esc(state.project?.title || '立项')}</div>
-      <div class="right"><span class="tag muted">需求采集</span></div>
-    </div>
-    ${steps({ intake: true })}
-    <div class="card">
-      <h2>AI 追问（${asks.length} 条）</h2>
-      <p class="notice">追问的是「这条哪里有缺陷 / 合不符合你的本意」，不是简单填空。
-      复杂度 <strong>${esc(turnData.gearLabel || '')}</strong>（${(turnData.gear || 0).toFixed(2)}），已激活 ${(turnData.activeCount || 0)} 个信息位。</p>
-      ${confirmedSpec.length ? `<h3>✓ 已确认</h3>` + confirmedSpec.map(s => {
-        const t = items.find(i => i.id === s.id);
-        return `<div class="q"><div class="qgroup">${esc(t ? t.label : s.id)} <span class="tag ok">已确认</span></div><div class="qtext">${esc(s.value)}</div></div>`;
-      }).join('') : ''}
-
-      <h3>追问（${asks.length} 条）</h3>
-      ${asks.map(a => renderAsk(a)).join('')}
-
-      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <button class="btn primary" id="btn-intake-submit">提交，AI 继续识别</button>
-        ${it.spec?.vibecodingOk === false ? '<span class="tag warn">当前产品形式非软件，可能被劝退</span>' : ''}
+      <h2>✅ 问卷完整，NeedsSpec 已就绪</h2>
+      <p class="notice">智能体比对模式：<strong>${esc(it.mode === 'llm' ? 'LLM 智能体语义比对' : '规则比对智能体（降级路径）')}</strong>；
+      问卷共 ${it.questionCount || tplQuestions.length} 题，初始输入已覆盖 ${covered.length} 题，
+      用户补答 ${(it.answers || []).length - covered.length >= 0 ? (it.answers || []).length - covered.length : 0} 题。</p>
+      ${items.map(x => `<div class="q">
+        <div class="qgroup">${esc(x.q.label)} ${x.fromInitial ? '<span class="tag ok">初始输入已提供</span>' : '<span class="tag">问卷补答</span>'}</div>
+        <div class="qtext">${esc(x.val)}</div>
+        ${x.evidence ? `<div class="dtext" style="font-size:12px;color:var(--muted)">原文依据：${esc(x.evidence)}</div>` : ''}
+      </div>`).join('')}
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn primary" id="btn-intake-done">确认，进入 SRS 分析 →</button>
+        <button class="btn sm ghost" id="btn-intake-restart">重新比对</button>
       </div>
     </div>`;
-
     document.getElementById('btn-back').onclick = () => { state.view = 'home'; render(); };
-    document.getElementById('btn-intake-submit').onclick = submitIntakeAnswers;
-    bindAskDecisionButtons();
-    return;
-  }
-
-  // stopReady → 展示完整 NeedsSpec 概览，可进入下一步
-  if (it.stopReady) {
-    const specItems = it.spec?.items || [];
-    $app.innerHTML = `
-    <div class="topbar">
-      <div class="title" id="btn-back" style="cursor:pointer">← ${esc(state.project?.title || '立项')}</div>
-      <div class="right"><span class="tag ok">需求采集完成</span></div>
-    </div>
-    ${steps({ intake: true, intakeDone: true })}
-    <div class="card">
-      <h2>✅ 需求采集完成</h2>
-      <p class="notice">AI 已从你的描述中提取出以下信息，确认无误后进入下一步（前后对比确认 → 冲刺 → SDD）。</p>
-      <div style="margin-top:12px">
-      ${items.filter(i => i.required).map(i => {
-        const specItem = specItems.find(s => s.id === i.id);
-        const val = specItem ? specItem.value : '（未填写）';
-        return `<div class="q"><div class="qgroup">${esc(i.label)} ${i.owner === 'architecture' ? '<span class="tag warn">架构</span>' : '<span class="tag">产品</span>'}</div><div class="qtext">${esc(val)}</div></div>`;
-      }).join('')}
-      </div>
-      <div style="margin-top:16px"><button class="btn primary" id="btn-intake-done">确认，进入对比确认</button></div>
-    </div>`;
-    document.getElementById('btn-back').onclick = () => { state.view = 'home'; render(); };
+    document.getElementById('btn-intake-restart').onclick = restartQuestionnaire;
     document.getElementById('btn-intake-done').onclick = async () => {
       try {
-        await api('/intake/complete', { method: 'POST', body: { projectId: it.projectId } });
+        await api('/questionnaire/complete', { method: 'POST', body: { projectId: it.projectId } });
         state.view = 'project';
         await loadDetail(it.projectId);
         render();
@@ -289,168 +312,142 @@ function renderIntakeWizard() {
     return;
   }
 
-  // 没有初始化，显示起始页
-  $app.innerHTML = '<div class="empty">请先从首页创建一个立项。</div>';
-}
+  // 比对结果页：只渲染智能体判定「用户还没提供资料」的问题
+  if (it.started && (it.questions || []).length) {
+    $app.innerHTML = `
+    <div class="topbar">
+      <div class="title" id="btn-back" style="cursor:pointer">← ${title}</div>
+      <div class="right"><span class="tag muted">立项问卷 · 智能体比对完成</span></div>
+    </div>
+    ${steps({ intakeConfirmed: false })}
+    <div class="card">
+      <h2>智能体比对结果：还需补充 ${it.questions.length} 题</h2>
+      <p class="notice">${esc(it.note || '')} 问卷共 ${it.questionCount || tplQuestions.length} 题，
+      初始输入已覆盖 <strong>${covered.length}</strong> 题；下面<strong>只列出你还缺的信息</strong>。</p>
+      ${covered.length ? `<h3>✓ 初始输入已提供（${covered.length}）</h3>` + covered.map(c => {
+        const q = tplQuestions.find(x => x.id === c.id);
+        const opt = q && q.kind === 'choice' ? (q.options || []).find(o => o.value === c.value) : null;
+        return `<div class="q"><div class="qgroup">${esc(q ? q.label : c.id)} <span class="tag ok">已覆盖</span></div>
+          <div class="qtext">${esc(opt ? opt.label : c.value)}</div>
+          <div class="dtext" style="font-size:12px;color:var(--muted)">原文依据：${esc(c.evidence || '')}${c.reason ? ' · ' + esc(c.reason) : ''}</div></div>`;
+      }).join('') : ''}
 
-// 渲染单个追问（定向追问：问的是"这条哪里有缺陷"，不是"还缺哪条"）
-function renderAsk(a) {
-  const ownerTag = a.target === 'architecture'
-    ? '<span class="tag warn">架构视角</span>'
-    : '<span class="tag">产品视角</span>';
-  const kindTag = a.kind === 'conflict'
-    ? '<span class="tag danger">矛盾裁决</span>'
-    : a.kind === 'inferred'
-      ? '<span class="tag warn">推断确认</span>'
-      : '<span class="tag muted">待补充</span>';
-  const example = a.hint ? `<div class="dtext" style="margin:4px 0 6px;font-size:12px;color:var(--muted)">${esc(a.hint)}</div>` : '';
+      <h3>请补充以下资料（${it.questions.length} 题）</h3>
+      ${it.questions.map(renderQuestionnaireItem).join('')}
 
-  // choice 类型：渲染可选项按钮
-  let inputHtml = '';
-  if (a.kind === 'inferred') {
-    inputHtml = `<div data-ask-decision-group="${esc(a.blockerId)}">
-      <div class="pill-row" style="margin-top:6px">
-        <button class="btn sm" data-ask-decision="accept" data-iid="${esc(a.itemId)}" data-blocker="${esc(a.blockerId)}">对，就是这个意思</button>
-        <button class="btn sm" data-ask-decision="reject" data-iid="${esc(a.itemId)}" data-blocker="${esc(a.blockerId)}">不对，我来纠正</button>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn primary" id="btn-intake-submit">提交，检查问卷完整性</button>
+        <button class="btn sm ghost" id="btn-intake-restart">重新比对</button>
       </div>
-      <div class="dtext" style="margin-top:6px;font-size:12px;color:var(--muted)">选了"不对"可在此填写正确说法（留空则清空该项）：</div>
-      <input class="input" id="intake-${esc(a.itemId)}" data-iid="${esc(a.itemId)}" data-blocker="${esc(a.blockerId)}" style="margin-top:4px" placeholder="请写入你的原话…">
     </div>`;
-  } else if (a.options && a.options.length) {
-    inputHtml = `<select class="sel" id="intake-${esc(a.itemId)}" data-iid="${esc(a.itemId)}" data-blocker="${esc(a.blockerId)}">
-      <option value="">— 请选择 —</option>
-      ${a.options.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}
-    </select>`;
-  } else {
-    inputHtml = `<input class="input" id="intake-${esc(a.itemId)}" data-iid="${esc(a.itemId)}" data-blocker="${esc(a.blockerId)}" placeholder="${esc(a.example || '按实际情况写，越具体越好')}">`;
+    document.getElementById('btn-back').onclick = () => { state.view = 'home'; render(); };
+    document.getElementById('btn-intake-submit').onclick = submitQuestionnaireAnswers;
+    document.getElementById('btn-intake-restart').onclick = restartQuestionnaire;
+    return;
   }
 
-  return `<div class="q" data-ask-kind="${esc(a.kind)}">
-    <div class="qgroup">${ownerTag} ${kindTag} <span class="tag muted">${esc(a.itemId)}</span></div>
-    <div class="qtext"><strong>${esc(a.question)}</strong></div>
-    ${example}
+  // 起始页：只有初始输入，先让智能体比对，不直接弹问卷
+  $app.innerHTML = `
+  <div class="topbar">
+    <div class="title" id="btn-back" style="cursor:pointer">← ${title}</div>
+    <div class="right"><span class="tag muted">立项问卷</span></div>
+  </div>
+  ${steps({ intakeConfirmed: false })}
+  <div class="card">
+    <h2>开始立项问卷</h2>
+    <p class="notice">先由智能体把你的初始描述与问卷模板逐题比对，检查问卷是否完整；
+    只有<strong>你没提供的资料</strong>才会作为问题提出，不会先弹出整份问卷。</p>
+    <div class="q"><div class="qgroup">你的初始描述</div><div class="qtext">${esc(it.initialText || '')}</div></div>
+    <p class="dtext" style="margin-top:10px;color:var(--muted)">当前问卷模板：${esc(it.tpl?.title || '项目立项问卷')}
+      （${tplQuestions.length} 题${tplQuestions.length ? '：' + tplQuestions.map(q => esc(q.label)).join(' / ') : ''}）</p>
+    <div style="margin-top:14px"><button class="btn primary" id="btn-intake-start">开始，让智能体比对问卷 →</button></div>
+  </div>`;
+  document.getElementById('btn-back').onclick = () => { state.view = 'home'; render(); };
+  document.getElementById('btn-intake-start').onclick = startIntake;
+}
+
+// 渲染单道问卷题（text / textarea / choice）
+function renderQuestionnaireItem(q) {
+  const current = ((state.intake.answers || []).find(a => a.id === q.id) || {}).value || '';
+  let inputHtml;
+  if (q.kind === 'choice') {
+    inputHtml = `<select class="sel" data-qid="${esc(q.id)}">
+      <option value="">— 请选择 —</option>
+      ${(q.options || []).map(o => `<option value="${esc(o.value)}" ${current === o.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+    </select>`;
+  } else if (q.kind === 'textarea') {
+    inputHtml = `<textarea class="input" data-qid="${esc(q.id)}" rows="3" placeholder="${esc(q.hint || '')}">${esc(current)}</textarea>`;
+  } else {
+    inputHtml = `<input class="input" data-qid="${esc(q.id)}" placeholder="${esc(q.hint || '')}" value="${esc(current)}">`;
+  }
+  return `<div class="q" data-qcard="${esc(q.id)}">
+    <div class="qgroup"><span class="tag danger">待补充</span> <span class="tag muted">${esc(q.label)}</span></div>
+    <div class="qtext"><strong>${esc(q.question)}</strong></div>
+    ${q.reason ? `<div class="dtext" style="margin:4px 0 6px;font-size:12px;color:var(--muted)">智能体判断：${esc(q.reason)}</div>` : ''}
+    ${q.hint ? `<div class="dtext" style="margin:4px 0 6px;font-size:12px;color:var(--muted)">例如：${esc(q.hint)}</div>` : ''}
     ${inputHtml}
   </div>`;
 }
 
-// 绑定裁决按钮交互：点击后高亮标记，提交时才收集已裁决的项
-function bindAskDecisionButtons() {
-  document.querySelectorAll('[data-ask-decision-group]').forEach(group => {
-    group.querySelectorAll('[data-ask-decision]').forEach(btn => {
-      btn.onclick = () => {
-        // 单选：组内互斥高亮
-        group.querySelectorAll('[data-ask-decision]').forEach(b => b.classList.remove('primary'));
-        btn.classList.add('primary');
-        btn.setAttribute('data-decision-made', '1');
-      };
+// 第一次进入：初始输入 → 智能体比对完整性 → 只返回缺失题
+async function startIntake() {
+  const it = state.intake;
+  const btn = document.getElementById('btn-intake-start');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>智能体比对中…'; }
+  try {
+    const r = await api('/questionnaire/start', { method: 'POST', body: {
+      projectId: it.projectId, initialText: it.initialText,
+    }});
+    Object.assign(it, {
+      started: true, mode: r.mode, note: r.note,
+      templateVersion: r.templateVersion, questionCount: r.questionCount,
+      covered: r.covered || [], questions: r.questions || [], reasons: r.reasons || {},
+      answers: r.answers || [], completeness: r.completeness,
+      complete: r.completeness.complete, spec: null,
     });
-  });
-}
-
-// 渲染单个采集条目（text/textarea/choice）—— 保留用于旧路径兼容
-function renderIntakeItem(item) {
-  const specItem = (state.intake.spec?.items || []).find(s => s.id === item.id);
-  const current = specItem ? specItem.value : '';
-  const example = item.example ? `<div class="dtext" style="margin:4px 0 6px;font-size:12px;color:var(--muted)">例如：${esc(item.example)}</div>` : '';
-  const reqTag = item.required ? '<span class="tag danger">必填</span>' : '<span class="tag muted">可选</span>';
-  const ownerTag = item.owner === 'architecture' ? '<span class="tag warn">架构</span>' : '<span class="tag">产品</span>';
-
-  let inputHtml = '';
-  if (item.kind === 'choice' && item.options) {
-    inputHtml = `<select class="sel" id="intake-${item.id}" data-iid="${item.id}">
-      <option value="">— 请选择 —</option>
-      ${item.options.map(o => `<option value="${o.value}" ${current === o.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
-    </select>`;
-  } else if (item.kind === 'textarea') {
-    inputHtml = `<textarea class="input" id="intake-${item.id}" data-iid="${item.id}" rows="3" placeholder="${esc(item.example || '')}">${esc(current)}</textarea>`;
-  } else {
-    inputHtml = `<input class="input" id="intake-${item.id}" data-iid="${item.id}" placeholder="${esc(item.example || '')}" value="${esc(current)}">`;
+    render();
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = '开始，让智能体比对问卷 →'; }
+    alert('问卷比对失败：' + e.message);
   }
-
-  return `<div class="q">
-    <div class="qgroup">${ownerTag} ${reqTag}</div>
-    <div class="qtext"><strong>${esc(item.label)}</strong> · ${esc(item.ask)}</div>
-    ${example}
-    ${inputHtml}
-  </div>`;
 }
 
-async function submitIntakeAnswers() {
+// 提交补答 → 后端复核问卷完整性；仍有缺失则继续只问缺失题
+async function submitQuestionnaireAnswers() {
   const it = state.intake;
   const answers = [];
-  const blockerResolutions = [];
-
-  // 1. 收集文本 / choice 类补答（missing + conflict 选项）
-  document.querySelectorAll('[data-iid]').forEach(el => {
-    const val = el.value.trim();
-    if (!val) return;
-    const askCard = el.closest('[data-ask-kind]');
-    if (askCard && askCard.dataset.askKind === 'inferred') return; // inferred 用按钮，不读 value
-    answers.push({ id: el.dataset.iid, value: val });
+  document.querySelectorAll('[data-qid]').forEach(el => {
+    const v = (el.value || '').trim();
+    if (v) answers.push({ id: el.dataset.qid, value: v });
   });
-
-  // 2. 收集 inferred 裁决（用户点了 accept / reject 按钮），reject 时带上纠正值
-  document.querySelectorAll('[data-ask-decision][data-decision-made]').forEach(btn => {
-    const accept = btn.dataset.askDecision === 'accept';
-    const correctedInput = document.getElementById('intake-' + btn.dataset.iid);
-    const revised = correctedInput ? correctedInput.value.trim() : '';
-    const res = { id: btn.dataset.blocker, accept };
-    // accept：若用户填了纠正值就用纠正值，否则用原推断值
-    // reject：传 revised（若填了就当作正确说法保留，没填则清空该项）
-    if (revised) res.revisedValue = revised;
-    blockerResolutions.push(res);
-  });
-
-  if (!answers.length && !blockerResolutions.length) { alert('至少填写一项'); return; }
-
+  if (!answers.length) { alert('请至少填写一题'); return; }
+  const btn = document.getElementById('btn-intake-submit');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>复核中…'; }
   try {
-    // 第一次：先走 start（还没有 spec）
-    if (!it.spec || !it.spec.items?.length) {
-      const r = await api('/intake/start', { method: 'POST', body: {
-        projectId: it.projectId,
-        initialText: it.initialText,
-        deliverForm: it.deliverForm || '',
-      }});
-      if (r.rejected) {
-        it.rejected = true;
-        it.rejectMessage = r.rejectMessage;
-        render(); return;
-      }
-      it.spec = r.spec; it.turn = r.turn; it.stopReady = r.stopReady;
-    }
-    // 补答（missing / conflict 填写值）
-    if (answers.length) {
-      const r = await api('/intake/answer', { method: 'POST', body: { projectId: it.projectId, answers } });
-      it.spec = r.spec; it.turn = r.turn; it.stopReady = r.stopReady;
-    }
-    // 裁决（inferred accept / reject）
-    if (blockerResolutions.length) {
-      const r = await api('/intake/blockers', { method: 'POST', body: { projectId: it.projectId, blockers: blockerResolutions } });
-      it.spec = r.spec; it.stopReady = r.stopReady;
-      // blockers 端点不返回 turn，这里补生成
-      it.turn = buildTurnClient(it.spec);
-    }
-    // 处理 reject 的条目：提示用户补充（下轮再答）
+    const r = await api('/questionnaire/answer', { method: 'POST', body: { projectId: it.projectId, answers } });
+    it.answers = r.answers || [];
+    it.questions = r.questions || [];
+    it.reasons = r.reasons || {};
+    it.completeness = r.completeness;
+    it.complete = r.completeness.complete;
+    it.spec = r.spec;
     render();
-  } catch (e) { alert(e.message); }
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = '提交，检查问卷完整性'; }
+    alert(e.message);
+  }
 }
 
-// 前端简易 turn 生成（用于 blockers 裁决后无 turn 返回的场景）
-function buildTurnClient(spec) {
-  const asks = [];
-  for (const b of (spec.blockers || [])) {
-    if (b.type === 'required_missing') {
-      const t = (state.intake.tpl.items || []).find(i => i.id === b.itemId);
-      asks.push({
-        kind: 'missing', itemId: b.itemId, blockerId: b.id,
-        target: t ? t.owner : 'product',
-        question: t ? t.ask : `关于「${b.itemId}」具体是什么？`,
-        hint: t ? (t.example ? `例如：${t.example}` : '') : '',
-        options: t && t.kind === 'choice' ? t.options : undefined,
-      });
-    }
-  }
-  return { asks, stopReady: spec.stopReady || asks.length === 0, blockersLeft: asks.length };
+async function restartQuestionnaire() {
+  const it = state.intake;
+  try {
+    await api('/questionnaire/restart', { method: 'POST', body: { projectId: it.projectId } });
+    Object.assign(it, {
+      started: false, covered: [], questions: [], reasons: {}, answers: [],
+      completeness: null, complete: false, spec: null, note: '',
+    });
+    render();
+  } catch (e) { alert(e.message); }
 }
 
 async function loadProjects() {
@@ -475,9 +472,8 @@ async function loadProjects() {
 window.openProject = async (id) => {
   state.view = 'project'; state.project = { id };
   await loadDetail(id);
-  // 新链路项目（有 intake 状态）走模块一→二→三；只有老项目（无 intakeStatus）才走旧版 clarify
-  if (!state.detail.project.intakeStatus && !state.detail.clarify) await startClarify(id);
-  else render();
+  // 统一走「立项问卷 → SRS 分析 → SDD 生成」链路，不再触发旧版问诊（clarify）
+  render();
 };
 
 async function loadDetail(id) {
@@ -488,7 +484,8 @@ async function loadDetail(id) {
 // ---------- 项目页 ----------
 function renderProject() {
   const p = state.detail.project;
-  const c = state.detail.clarify;
+  // 旧版细化问诊（clarify）UI 已停用，保留模板代码仅为极老项目数据兼容
+  const c = null;
   const diff = state.detail.diff;
   const sprint = state.detail.sprint;
   const art = state.detail.artifact;
@@ -506,29 +503,32 @@ function renderProject() {
   ${steps(p)}
 
   <div class="card">
-    <h3 style="margin-top:0">初始需求（基准，只读）</h3>
+    <h3 style="margin-top:0">初始描述（基准，只读）</h3>
     <div class="dtext" style="white-space:pre-wrap">${esc(p.problemStatement)}</div>
-    ${c ? `<div class="pill-row">
-      <span class="tag">动机：${c.motive.type === 'outcome_driven' ? '结果驱动' : '问题驱动'}</span>
-      <span class="tag">问诊完成度 ${Math.round((c.completeness || 0) * 100)}%</span>
-      <span class="tag muted">已问 ${c.rounds || 0} 轮</span>
-    </div>` : ''}
-    <div class="progress"><div style="width:${Math.round((c ? c.completeness : 0) * 100)}%"></div></div>
+    ${(state.detail.intake && state.detail.intake.questionnaire) ? (() => {
+      const q = state.detail.intake.questionnaire;
+      return `<div class="pill-row" style="margin-top:8px">
+        <span class="tag">立项问卷 ${q.questionCount} 题</span>
+        <span class="tag ok">初始输入覆盖 ${(q.initialCovered || []).length} 题</span>
+        <span class="tag muted">补答 ${(q.answersFromUser || []).length} 题</span>
+        <span class="tag muted">${q.compareMode === 'llm' ? 'LLM 智能体比对' : '规则比对（降级）'}</span>
+      </div>`;
+    })() : ''}
   </div>
 
-  <!-- ===== 模块一 · 需求采集状态 ===== -->
-  ${p.intakeStatus ? `<div class="card">
-    <h2 style="margin-top:0">模块一 · 需求采集 <span class="tag ${p.intakeConfirmed ? 'ok' : 'warn'}">${p.intakeConfirmed ? '已确认' : '进行中'}</span></h2>
-    <div class="dtext">复杂度刻度已按你的描述自动评估；共 ${p.intakeHistoryCount || 0} 条采集记录。</div>
+  <!-- ===== 模块一 · 立项问卷状态 ===== -->
+  <div class="card">
+    <h2 style="margin-top:0">模块一 · 立项问卷 <span class="tag ${p.intakeConfirmed ? 'ok' : p.intakeStatus ? 'warn' : 'muted'}">${p.intakeConfirmed ? '已确认' : p.intakeStatus ? '进行中' : '未开始'}</span></h2>
+    <div class="dtext">智能体比对初始描述与问卷完整性，只追问缺失信息；共 ${p.intakeHistoryCount || 0} 条记录。</div>
     ${p.intakeConfirmed
       ? `<div class="pill-row" style="margin-top:10px"><span class="tag ok">NeedsSpec 已确认，可进入 SRS 分析</span></div>`
-      : `<div class="pill-row" style="margin-top:10px"><button class="btn" id="btn-goto-intake">继续需求采集 →</button></div>`}
-  </div>` : ''}
+      : `<div class="pill-row" style="margin-top:10px"><button class="btn" id="btn-goto-intake">${p.intakeStatus ? '继续填写问卷' : '开始填写问卷'} →</button></div>`}
+  </div>
 
   <!-- ===== 模块二 · SRS 分析 ===== -->
   ${p.intakeConfirmed ? `<div class="card">
     <h2 style="margin-top:0">模块二 · SRS 分析 <span class="tag ${p.srsConfirmed ? 'ok' : p.srsReady ? 'warn' : 'muted'}">${p.srsConfirmed ? '已确认' : p.srsReady ? '待确认' : '未开始'}</span></h2>
-    <p class="notice">PM + 架构师 双子 agent 消费需求采集结果，产出结构化 SRS（用户故事 / 功能需求 / 验收准则 / 架构决策 / 模块边界）。</p>
+    <p class="notice">PM + 架构师 双子 agent 消费立项问卷成果（NeedsSpec），产出结构化 SRS（用户故事 / 功能需求 / 验收准则 / 架构决策 / 模块边界）。</p>
     ${renderSrsSummary()}
     <div class="pill-row" style="margin-top:12px;flex-wrap:wrap;gap:10px">
       ${!p.srsReady ? `<button class="btn primary" id="btn-srs-analyze">开始 SRS 分析 →</button>`
@@ -696,12 +696,31 @@ function renderProject() {
 
   document.getElementById('btn-back').onclick = () => { state.view = 'home'; state.detail = null; render(); };
 
-  // ===== 模块一 · 继续需求采集 =====
+  // ===== 模块一 · 继续填写立项问卷（从服务端恢复问卷会话）=====
   const bgIntake = document.getElementById('btn-goto-intake');
-  if (bgIntake) bgIntake.onclick = () => {
+  if (bgIntake) bgIntake.onclick = async () => {
     state.view = 'intake';
-    state.intake = { projectId: p.id, initialText: p.problemStatement || '', deliverForm: '', tpl: state.intake?.tpl || null, spec: p.intake || null, turn: null, stopReady: !!(p.intake && p.intake.allConfirmed) };
-    if (!state.intake.tpl) { loadIntakeTemplate().then(() => render()); } else render();
+    state.intake = {
+      projectId: p.id, initialText: p.problemStatement || '', tpl: state.intake?.tpl || null,
+      started: false, covered: [], questions: [], reasons: {}, answers: [],
+      completeness: null, complete: false, spec: null, note: '',
+    };
+    try {
+      const s = await api('/questionnaire/state/' + p.id);
+      if (s.started) {
+        Object.assign(state.intake, {
+          started: true, mode: s.session.compareMode,
+          note: '已从服务端恢复问卷会话，可继续补充缺失信息。',
+          templateVersion: s.session.templateVersion,
+          questionCount: (s.session.answers || []).length + (s.questions || []).length,
+          covered: (s.session.compareResult || {}).answered || [],
+          answers: s.session.answers || [], questions: s.questions || [],
+          reasons: {}, completeness: s.completeness, complete: s.completeness.complete,
+        });
+      }
+    } catch (e) { /* 未开始比对则走起始页 */ }
+    if (!state.intake.tpl) await loadQuestionnaireTemplate();
+    render();
   };
 
   // ===== 模块二 · SRS 分析 =====
@@ -964,6 +983,7 @@ function viewVerifyModal() {
       document.getElementById('vf-result').innerHTML = `
         <div class="tag ${r.verdict === 'pass' ? 'ok' : 'warn'}">总体：${r.verdict}</div>
         <div class="filepreview" style="margin-top:8px;max-height:300px;overflow:auto">${esc(r.verification)}</div>`;
+      btn.disabled = false; btn.textContent = '运行三层验收';
       await refresh(); render();
     } catch (e) { alert(e.message); btn.disabled = false; btn.textContent = '运行三层验收'; }
   };
@@ -1028,15 +1048,6 @@ async function loadTrace() {
   } catch (_) {}
 }
 
-async function startClarify(id) {
-  try {
-    const r = await api(`/projects/${id}/clarify/start`, { method: 'POST' });
-    await refresh(); render();
-  } catch (e) {
-    await refresh(); render();
-  }
-}
-
 async function boot() {
   state.boot = await api('/bootstrap');
 }
@@ -1060,9 +1071,11 @@ async function renderSettings() {
   <div class="topbar">
     <div class="title">SDD 立项工作室</div>
     <div class="right">
+      <button class="btn sm ghost" id="btn-to-setup">启动配置</button>
       <button class="btn sm ghost" id="btn-back">← 返回</button>
     </div>
   </div>
+  ${state.notice ? `<p style="color:var(--success);font-size:13px;padding:0 16px">${esc(state.notice)}</p>` : ''}
   ${state.error ? `<p style="color:var(--danger);font-size:13px;padding:0 16px">${esc(state.error)}</p>` : ''}
 
   <div class="card">
@@ -1128,6 +1141,8 @@ async function renderSettings() {
   </div>`;
 
   document.getElementById('btn-back').onclick = () => { state.view = 'home'; render(); };
+  const toSetup = document.getElementById('btn-to-setup');
+  if (toSetup) toSetup.onclick = () => { state.view = 'setup'; render(); };
 
   // 保存单个档位
   document.querySelectorAll('[data-save]').forEach(btn => {
@@ -1199,6 +1214,10 @@ async function renderSettings() {
 }
 
 (async () => {
-  try { await boot(); render(); }
-  catch (e) { $app.innerHTML = `<div class="card">启动失败：${esc(e.message)}</div>`; }
+  try {
+    await boot();
+    // 免登录：未接入 LLM 时首屏显示接入配置页，已接入则直接进工作台
+    state.view = state.boot.llmReady ? 'home' : 'setup';
+    render();
+  } catch (e) { $app.innerHTML = `<div class="card">启动失败：${esc(e.message)}</div>`; }
 })();

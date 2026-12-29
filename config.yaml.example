@@ -3,8 +3,8 @@
 #
 # 本项目采用「按功能强度分档」的 LLM 配置：
 #   strong_1 / strong_2（强推理，主备互换，不降级）
-#   medium（中等，措辞与追问生成）
-#   fast（快速，首输配对与结构化抽取）
+#   medium（中等，预留给高阶补答复核）
+#   fast（快速，问卷完整性检查智能体）
 
 # --- LLM 档位配置（4 档）---
 llm_profiles:
@@ -36,8 +36,7 @@ llm_profiles:
 # --- Agent → 档位绑定 ---
 # 每个 Agent 声明使用哪个功能档位（不逐 Agent 配 key，避免槽位爆炸）
 agent_bindings:
-  intake_pairing: "fast"      # 需求输入 · 首输配对
-  intake_wording: "medium"    # 需求输入 · 措辞/追问
+  questionnaire_compare: "fast"  # 问卷 · 完整性检查智能体（初始输入与问卷逐题比对）
   srs_pm: "strong_1"         # SRS · 产品经理
   srs_architect: "strong_1"   # SRS · 架构师
   sdd_generation: "strong_1" # SDD · 生成

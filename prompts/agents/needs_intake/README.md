@@ -1,27 +1,9 @@
-# 需求输入模块提示词说明
+# 旧版定向问诊模块（已停用）
 
-本模块两个 agent 的提示词内联于代码，均为**结构化抽取**任务，
-输出受 JSON schema 约束（由 `src/core/llm.js` 校验重试）：
+> 本项目已取消问诊部分，改为**问卷模板驱动**的独立后端模块
+> `src/agents/questionnaire/`。`/api/intake` 路由不再挂载，本目录文件仅供版本回溯。
+> 现行提示词说明见 `prompts/agents/questionnaire/README.md`。
 
-| Agent | 文件 | 任务 | 档位 |
-|---|---|---|---|
-| 首输配对 | `src/agents/needs-intake/pair.js` | 把初始描述配到模板条目，输出 items 数组与证据 | `fast` |
-| 措辞/追问 | `src/agents/needs-intake/turn.js` | 按 blockers 生成定向追问（非填空清单） | `medium` |
-
-## 追问范式的转变（提示词工程要点）
-
-旧范式："还缺哪条？"（按清单填空）；
-新范式："这条哪里有缺陷？"（逐条审查 blockers）。
-`turn.js` 的追问优先级：
-
-```
-conflict（矛盾裁决） > inferred_unconfirmed（"我从你的描述里推断 X 是 Y，符合你的本意吗"） > required_missing（"这部分具体是什么"）
-```
-
-每条 ask 带 `kind / itemId / target / question / hint / options`，
-只对激活条目追问，blockers 清零即停（无轮次上限）。
-
-## 降级路径
-
-未配置模型密钥时，`pair.js` 走规则式正则抽取，`turn.js` 由代码生成
-通用追问文本，流程不中断，可完整演示需求澄清闭环。
+旧实现包含两个 agent（首输配对 `pair.js`、定向追问 `turn.js`），采用
+「这条哪里有缺陷」的逐条审查范式，与现版「智能体比对问卷完整性、只问缺失题」
+的范式不同。保留源码以便对照两次设计取舍，运行时不加载。

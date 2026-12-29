@@ -1,6 +1,7 @@
 node_modules/
 config.yaml
 data/db.json
+data/questionnaire-template.json
 output/*
 !output/.gitkeep
 *.log

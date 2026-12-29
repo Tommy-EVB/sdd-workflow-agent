@@ -22,32 +22,61 @@ const db = dbm.load();
 const uuid = dbm.uuid;
 const persist = () => dbm.save(db);
 
-// ---------- 鉴权（个人模式：单管理员，注册关闭）----------
-function currentUser(req) {
-  const sid = req.cookies && req.cookies.sid;
-  if (!sid) return null;
-  const s = db.sessions[sid];
-  if (!s || s.expiresAt < Date.now()) return null;
-  return db.users[s.userId] || null;
+// ---------- 本地免登录模式 ----------
+// 取消登录页与初始化引导页：不再依赖 cookie/session，所有请求自动以本地默认用户执行。
+// 保留 requireAuth 接口，各子路由的 req.user.id 仍用于项目归属与需求历史隔离。
+const LOCAL_FALLBACK = { id: 'local-user', displayName: '本地用户', isPlatformAdmin: true };
+
+function currentUser() {
+  const adminId = db.config && db.config.admin;
+  if (adminId && db.users && db.users[adminId]) return db.users[adminId];
+  const first = db.users && Object.keys(db.users).length
+    ? db.users[Object.keys(db.users)[0]] : null;
+  return first || LOCAL_FALLBACK;
 }
 
 function requireAuth(req, res, next) {
-  const u = currentUser(req);
-  if (!u) return res.status(401).json({ error: '未登录', code: 'NO_AUTH' });
-  req.user = u;
+  req.user = currentUser(req);
   next();
 }
 
-// 初始化状态查询（前端据此显示引导页或登录页）
+// 是否已有可用于真实调用的 LLM 接入（至少一个档位 Base URL / 模型 ID / API Key 齐全）
+function llmReady() {
+  ensureStore(db);
+  return PROFILE_TIERS.some(t => {
+    const p = db.llmProfiles[t.id];
+    return !!(p && p.baseUrl && p.model && p.apiKey);
+  });
+}
+
+// 启动状态查询（前端据此决定显示「LLM 接入配置」还是直接进入工作台）
 app.get('/api/bootstrap', (req, res) => {
-  const hasAdmin = !!db.config.admin;
   const u = currentUser(req);
+  ensureStore(db);
+  const ready = llmReady();
+  // 回填启动页表单用的已保存信息（绝不回显 API Key 明文）
+  const p = db.llmProfiles.strong_1
+    || PROFILE_TIERS.map(t => db.llmProfiles[t.id]).find(x => x && x.apiKey)
+    || {};
   res.json({
-    initialized: hasAdmin,
-    deploymentMode: 'personal',
+    initialized: true,
+    deploymentMode: 'local',
     registrationOpen: false,
-    user: u ? { id: u.id, displayName: u.displayName, isPlatformAdmin: u.isPlatformAdmin } : null,
-    hasLlmConfig: !!(db.config.llm?.apiKey || Object.keys(db.userSecrets).length),
+    user: { id: u.id, displayName: u.displayName || '本地用户', isPlatformAdmin: !!u.isPlatformAdmin },
+    hasLlmConfig: ready,
+    llmReady: ready,
+    llmSetup: {
+      baseUrl: p.baseUrl || '',
+      model: p.model || '',
+      source: p.source || 'byok',
+      name: p.name || '',
+      hasKey: !!p.apiKey,
+      apiKeyMasked: maskKey(p.apiKey ? decrypt(p.apiKey) : ''),
+      configuredProfiles: PROFILE_TIERS.filter(t => {
+        const x = db.llmProfiles[t.id];
+        return !!(x && x.baseUrl && x.model && x.apiKey);
+      }).length,
+    },
   });
 });
 
@@ -234,6 +263,44 @@ app.post('/api/llm-test', requireAuth, async (req, res) => {
       : e.message;
     return res.json({ ok: false, code: 'NETWORK', error: `${hint}（${ms}ms）` });
   }
+});
+
+// 启动页一次性接入：一组 Base URL / 模型 ID / API Key 应用到全部 4 个档位，
+// 使各 Agent（fast / medium / strong）都能真实调用；之后可在高级配置里逐档调整模型。
+app.post('/api/llm-setup', requireAuth, (req, res) => {
+  const { baseUrl, model, apiKey, source, name } = req.body || {};
+  if (!baseUrl || !model) {
+    return res.status(400).json({ error: 'Base URL 与模型 ID（Model Name）必填' });
+  }
+  ensureStore(db);
+  const url = String(baseUrl).trim().replace(/\/+$/, '');
+  const mdl = String(model).trim();
+  const src = source || 'byok';
+  const now = new Date().toISOString();
+
+  for (const t of PROFILE_TIERS) {
+    const prev = db.llmProfiles[t.id] || {};
+    db.llmProfiles[t.id] = {
+      ...prev, id: t.id, tier: t.tier, role: t.role,
+      name: name || prev.name || `${t.label} · 本地接入`,
+      source: src, baseUrl: url, model: mdl,
+      apiKey: apiKey ? encrypt(apiKey) : (prev.apiKey || ''),
+      createdAt: prev.createdAt || now, updatedAt: now,
+    };
+  }
+  // 平台兜底同步写入，保证未绑定档位的 Agent 也能拿到同一组凭据
+  db.config.llm = {
+    ...(db.config.llm || {}),
+    baseUrl: url, model: mdl,
+    apiKey: apiKey ? encrypt(apiKey) : (db.config.llm?.apiKey || ''),
+  };
+  persist();
+  res.json({
+    ok: true,
+    llmReady: llmReady(),
+    appliedProfiles: PROFILE_TIERS.map(t => t.id),
+    baseUrl: url, model: mdl, source: src,
+  });
 });
 
 // 向后兼容：旧 /api/llm-config（读取当前用户 key 状态）
@@ -669,15 +736,19 @@ app.get('/api/trace', requireAuth, (req, res) => {
   res.json({ traces: list, count: Object.keys(db.llmTrace).length });
 });
 
-// ---------- 需求输入模块（Module 1 · needs-intake）----------
-// 独立模块：抽象/不完善输入 → 交互 → 明确需求集 NeedsSpec
-// 模板可热更新：改 templates/needs-intake-v1.json 后无需重启即生效。
-const needsIntake = require('../agents/needs-intake');
-app.use('/api/intake', needsIntake);
+// ---------- 需求输入模块（Module 1 · questionnaire）----------
+// 问卷模板驱动的独立模块：初始输入 → 智能体比对完整性 → 只补缺失题 → NeedsSpec。
+// 模板独立存储于 data/questionnaire-template.json，后端可增删改问题。
+// 取代原 needs-intake 的定向问诊（逐轮追问/推断裁决）。
+const questionnaire = require('../agents/questionnaire');
+app.use('/api/questionnaire', questionnaire);
+
+// 旧问诊模块 needs-intake（定向追问 / 推断裁决）已取消，不再挂载 /api/intake。
+// 源码保留在 src/agents/needs-intake/ 仅供版本回溯，运行时不再加载。
 
 // ---------- SRS 分析模块（Module 2 · srs-agent）----------
 // 读 NeedsSpec → PM+架构师 双子 agent → SRS 文档群。
-// 接口契约：模块一 /api/intake/complete 确认后，模块二 /api/srs/analyze 消费 p.intake。
+// 接口契约：模块一 /api/questionnaire/complete 确认后，模块二 /api/srs/analyze 消费 p.intake。
 const srsAgent = require('../agents/srs-agent');
 app.use('/api/srs', srsAgent);
 

@@ -71,8 +71,7 @@ const PROFILE_TIERS = [
 
 // Agent 绑定表（每个 Agent 声明用哪个档位；前端渲染绑定下拉）
 const AGENTS = [
-  { key: 'intake_pairing', label: '需求输入 · 首输配对', tier: 'fast', desc: '模块一：把初始描述配到模板条目' },
-  { key: 'intake_wording', label: '需求输入 · 措辞/追问', tier: 'medium', desc: '模块一：生成自然追问与示例' },
+  { key: 'questionnaire_compare', label: '问卷 · 完整性检查智能体', tier: 'fast', desc: '模块一：初始输入与问卷逐题比对，只追问缺失信息' },
   { key: 'srs_pm', label: 'SRS · 产品经理', tier: 'strong', desc: '模块二：用户故事/功能需求/验收准则' },
   { key: 'srs_architect', label: 'SRS · 架构师', tier: 'strong', desc: '模块二：架构决策/模块边界/接口' },
   { key: 'sdd_generation', label: 'SDD · 生成', tier: 'strong', desc: '后续：AGENTS.md + specs/ 文档群' },

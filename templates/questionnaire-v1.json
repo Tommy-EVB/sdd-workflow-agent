@@ -1,0 +1,49 @@
+{
+  "templateVersion": "questionnaire-v1",
+  "title": "项目立项问卷",
+  "intro": "先用你自己的话描述想做的东西。智能体会把这段描述与问卷逐题比对，只追问你还没提供的信息，不重复问已经说清楚的内容。",
+  "questions": [
+    {
+      "id": "solveWhat",
+      "label": "解决什么问题",
+      "question": "做这项目是为了解决什么问题？",
+      "hint": "例如：每周手写周报要花 40 分钟，还经常漏项",
+      "kind": "textarea",
+      "required": true,
+      "builtin": true,
+      "order": 1,
+      "keywords": ["解决", "问题", "痛点", "麻烦", "耗时", "为了", "目的是", "帮助", "避免", "需求是", "困难", "不方便", "低效", "遗漏", "减少", "省"],
+      "feeds": ["proposal.背景Why", "proposal.目标What"]
+    },
+    {
+      "id": "targetUsers",
+      "label": "给谁用",
+      "question": "是给谁用的？",
+      "hint": "例如：每周要交周报的上班族 / 教务人员 / 我自己",
+      "kind": "text",
+      "required": true,
+      "builtin": true,
+      "order": 2,
+      "keywords": ["给谁", "用户", "面向", "使用者", "谁用", "团队", "客户", "同学", "老师", "管理员", "员工", "我自己", "人员", "人群"],
+      "feeds": ["proposal.用户与场景"]
+    },
+    {
+      "id": "deliverForm",
+      "label": "做成什么去实现",
+      "question": "要做成什么去实现（智能体 / web 应用 / app 小程序 / 微信小程序）？",
+      "hint": "选择最贴近的交付形态，后续 SRS/SDD 会据此生成架构",
+      "kind": "choice",
+      "required": true,
+      "builtin": true,
+      "order": 3,
+      "options": [
+        { "value": "agent", "label": "智能体", "aliases": ["智能体", "agent", "对话机器人", "bot"] },
+        { "value": "web", "label": "Web 应用", "aliases": ["web", "网页", "网站", "浏览器", "h5", "web应用", "网页应用"] },
+        { "value": "app", "label": "App / 小程序", "aliases": ["app", "手机app", "客户端", "安卓", "ios", "小程序"] },
+        { "value": "wechat_mini", "label": "微信小程序", "aliases": ["微信小程序", "微信小程", "wxapp"] }
+      ],
+      "keywords": ["智能体", "web", "网页", "应用", "app", "小程序", "网站", "客户端", "机器人", "助手"],
+      "feeds": ["proposal.范围In", "proposal.技术约束"]
+    }
+  ]
+}
